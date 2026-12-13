@@ -157,11 +157,9 @@ function relicOffer(ctx, app, relicId, x, y, w, h, { id = null, price = null, af
   ctx.strokeStyle = hot ? '#d6f6ff' : relic.rarity === 'rare' ? '#ffb3f0' : relic.rarity === 'uncommon' ? '#7fdcff' : 'rgba(127, 216, 245, 0.55)';
   ctx.stroke();
   relicGem(ctx, relicId, x + 44, y + h / 2, 30);
-  label(ctx, relic.name, x + 88, y + 30, 18, PALETTE.ink, { weight: 800, maxWidth: w - 104 });
-  paragraph(ctx, relic.text, x + 88, y + 52, w - 104, 13.5, PALETTE.dim, 18);
-  if (price !== null) {
-    label(ctx, sold ? 'Sold' : `${price} Gold`, x + w - 16, y + h - 14, 15, sold ? '#7f93a3' : affordable ? PALETTE.gold : PALETTE.hp, { align: 'right', weight: 800 });
-  }
+  label(ctx, relic.name, x + 88, y + 30, 18, PALETTE.ink, { weight: 800, maxWidth: w - 160 });
+  if (price !== null) label(ctx, sold ? 'Sold' : `${price} Gold`, x + w - 14, y + 30, 15, sold ? '#7f93a3' : affordable ? PALETTE.gold : PALETTE.hp, { align: 'right', weight: 800 });
+  paragraph(ctx, relic.text, x + 88, y + 56, w - 108, 13.5, PALETTE.dim, 18);
   if (id && !sold) hit(id, x, y, w, h);
 }
 
@@ -806,17 +804,17 @@ function drawRest(ctx, app) {
 function drawShop(ctx, app) {
   const run = app.run;
   const shop = run.room;
-  heading(ctx, 'The Shipwreck Market', 84, PALETTE.ink, 40);
-  drawIcon(ctx, 'coin', 548, 128, 22, PALETTE.gold);
-  label(ctx, `${run.gold} Gold`, 566, 135, 20, PALETTE.gold);
+  heading(ctx, 'The Shipwreck Market', 96, PALETTE.ink, 40);
+  drawIcon(ctx, 'coin', 548, 132, 22, PALETTE.gold);
+  label(ctx, `${run.gold} Gold`, 566, 139, 20, PALETTE.gold);
   shop.cards.forEach((item, index) => {
     const w = 154;
     const h = 217;
-    const x = 44 + index * 176;
+    const x = 34 + index * 182;
     const y = 158 - (app.hover === `shopcard:${index}` ? 12 : 0);
     drawCardFace(ctx, item.card, x, y, w, h, { playable: !item.sold });
     const affordable = !item.sold && run.gold >= item.price;
-    label(ctx, item.sold ? 'Sold' : `${item.price} Gold`, x + w / 2, y + h + 26, 16, item.sold ? '#7f93a3' : affordable ? PALETTE.gold : PALETTE.hp, { align: 'center', weight: 800 });
+    label(ctx, item.sold ? 'Sold' : `${item.price} Gold`, x + w / 2, y + h + 30, 16, item.sold ? '#7f93a3' : affordable ? PALETTE.gold : PALETTE.hp, { align: 'center', weight: 800 });
     if (!item.sold) hit(`shopcard:${index}`, x, y, w, h);
   });
   shop.relics.forEach((item, index) => {

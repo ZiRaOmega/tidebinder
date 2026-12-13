@@ -183,6 +183,11 @@ try {
         await click(card);
         seen.shopped += 1;
       }
+      const relic = ids.find((id) => id.startsWith('shoprelic:'));
+      if (relic && (seen.relicsBought ?? 0) < 1) {
+        await click(relic);
+        seen.relicsBought = (seen.relicsBought ?? 0) + 1;
+      }
       await click('leave');
     } else if (now.runScreen === 'treasure') {
       await click(ids.find((id) => id.startsWith('treasure:')));

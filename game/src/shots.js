@@ -1,5 +1,5 @@
 // The scenes behind ?shot=<name>: a real run played a few moves in, then frozen.
-import { createRun } from './run.js';
+import { createRun, enterNode } from './run.js';
 import { startCombat, playCard } from './combat.js';
 import { makeCard } from './cards.js';
 import { nodeAt } from './map.js';
@@ -116,6 +116,13 @@ export function stageShot(app, name, seed) {
     combat.energy = 4;
     app.clock = 0;
     app.frozen = 1.15;
+  } else if (name === 'shop') {
+    // the market a run reaches with money in hand: cards, relics and a price to weigh
+    walkTo(run, 5);
+    run.map.nodes[run.current].type = 'shop';
+    run.gold = 214;
+    enterNode(run, run.current);
+    app.frozen = 1.05;
   } else if (name === 'victory') {
     walkTo(run, 8);
     run.relics.push('moonConch', 'barnacleAegis', 'tideBell');
