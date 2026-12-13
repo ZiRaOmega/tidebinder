@@ -46,7 +46,6 @@ function save() {
     if (!run || run.over || run.screen !== 'map') localStorage.removeItem(SAVE_KEY);
     else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
   } catch {
-    // Storage can be off: the run then lasts this visit only.
   }
   app.hasSave = Boolean(readSave());
 }
@@ -270,7 +269,6 @@ function step() {
   statusLine.textContent = app.log[app.log.length - 1] ?? '';
 }
 
-// Read-only hooks for the browser playtest in tools/playtest.mjs: the state and what is clickable.
 window.__app = app;
 window.__hits = renderer.hits;
 window.__toScreen = renderer.toScreen;

@@ -54,7 +54,6 @@ export function createAudio() {
     source.start();
   }
 
-  /** One long soft note of the pad. */
   function pad(freq, dur) {
     const now = context.currentTime;
     const osc = context.createOscillator();
@@ -74,7 +73,6 @@ export function createAudio() {
     osc.stop(now + dur + 0.1);
   }
 
-  /** Four chords, one every eight seconds, looping for as long as the page lives. */
   function startMusic() {
     const chords = [[146.83, 220.0, 293.66], [116.54, 174.61, 233.08], [174.61, 261.63, 349.23], [130.81, 196.0, 261.63]];
     let step = 0;

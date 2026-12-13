@@ -4,7 +4,7 @@
 
 export const ENEMIES = {
   reefRazer: {
-    name: 'Reef Razer', art: 'razer', size: 150, hp: [24, 28],
+    name: 'Reef Razer', art: 'razer', size: 195, hp: [24, 28],
     moves: [
       { label: 'Bite', parts: [{ kind: 'attack', n: 7 }] },
       { label: 'Sharpen', parts: [{ kind: 'buff', status: 'strength', n: 2 }] },
@@ -13,7 +13,7 @@ export const ENEMIES = {
     sequence: [0, 0, 1, 0, 2, 0],
   },
   mireWisp: {
-    name: 'Mire Wisp', art: 'wisp', size: 134, hp: [17, 20],
+    name: 'Mire Wisp', art: 'wisp', size: 175, hp: [17, 20],
     moves: [
       { label: 'Zap', parts: [{ kind: 'attack', n: 5 }, { kind: 'debuff', status: 'weak', n: 1 }] },
       { label: 'Fade', parts: [{ kind: 'block', n: 7 }] },
@@ -22,7 +22,7 @@ export const ENEMIES = {
     sequence: [0, 1, 0, 2, 0, 1],
   },
   barnacleBrute: {
-    name: 'Barnacle Brute', art: 'brute', size: 180, hp: [36, 42],
+    name: 'Barnacle Brute', art: 'brute', size: 250, hp: [36, 42],
     moves: [
       { label: 'Slam', parts: [{ kind: 'attack', n: 11 }] },
       { label: 'Harden', parts: [{ kind: 'block', n: 10 }] },
@@ -31,7 +31,7 @@ export const ENEMIES = {
     sequence: [2, 0, 1, 0, 0, 1],
   },
   saltHarpy: {
-    name: 'Salt Harpy', art: 'harpy', size: 148, hp: [20, 24],
+    name: 'Salt Harpy', art: 'harpy', size: 205, hp: [20, 24],
     moves: [
       { label: 'Dart', parts: [{ kind: 'multi', n: 4, times: 2 }] },
       { label: 'Screech', parts: [{ kind: 'debuff', status: 'weak', n: 2 }] },
@@ -40,7 +40,7 @@ export const ENEMIES = {
     sequence: [0, 1, 2, 0, 1, 0],
   },
   drownedSailor: {
-    name: 'Drowned Sailor', art: 'sailor', size: 150, hp: [22, 26],
+    name: 'Drowned Sailor', art: 'sailor', size: 215, hp: [22, 26],
     moves: [
       { label: 'Rusty Cut', parts: [{ kind: 'attack', n: 8 }] },
       { label: 'Barnacle Spit', parts: [{ kind: 'curse', card: 'silt', n: 1 }, { kind: 'debuff', status: 'frail', n: 1 }] },
@@ -48,7 +48,7 @@ export const ENEMIES = {
     sequence: [0, 1, 0, 0, 1, 0],
   },
   eelMatron: {
-    name: 'Eel Matron', art: 'eel', size: 170, hp: [28, 32],
+    name: 'Eel Matron', art: 'eel', size: 225, hp: [28, 32],
     moves: [
       { label: 'Volt Lash', parts: [{ kind: 'attack', n: 9 }, { kind: 'debuff', status: 'vulnerable', n: 1 }] },
       { label: 'Coil', parts: [{ kind: 'buff', status: 'strength', n: 3 }] },
@@ -56,7 +56,7 @@ export const ENEMIES = {
     sequence: [1, 0, 0, 1, 0],
   },
   lockjawSnapper: {
-    name: 'Lockjaw Snapper', art: 'snapper', size: 168, hp: [30, 34],
+    name: 'Lockjaw Snapper', art: 'snapper', size: 210, hp: [30, 34],
     moves: [
       { label: 'Snap', parts: [{ kind: 'multi', n: 6, times: 2 }] },
       { label: 'Shell Up', parts: [{ kind: 'block', n: 12 }] },
@@ -64,9 +64,8 @@ export const ENEMIES = {
     sequence: [1, 0, 1, 0, 0],
   },
 
-  // ---- elites: one to a room, worth a relic
   coralGolem: {
-    name: 'Coral Golem', art: 'golem', size: 210, hp: [72, 78],
+    name: 'Coral Golem', art: 'golem', size: 300, hp: [72, 78],
     moves: [
       { label: 'Coral Crush', parts: [{ kind: 'attack', n: 15 }] },
       { label: 'Spined Hull', parts: [{ kind: 'block', n: 8 }, { kind: 'buff', status: 'thorns', n: 4 }] },
@@ -75,7 +74,7 @@ export const ENEMIES = {
     sequence: [0, 1, 2, 0, 1, 2, 2],
   },
   mawEel: {
-    name: 'Maw Eel', art: 'mawEel', size: 230, hp: [60, 66],
+    name: 'Maw Eel', art: 'mawEel', size: 310, hp: [60, 66],
     moves: [
       { label: 'Swallow', parts: [{ kind: 'attack', n: 13 }] },
       { label: 'Dread Maw', parts: [{ kind: 'debuff', status: 'vulnerable', n: 2 }, { kind: 'debuff', status: 'weak', n: 1 }] },
@@ -84,9 +83,8 @@ export const ENEMIES = {
     sequence: [0, 2, 1, 0, 2, 2, 1],
   },
 
-  // ---- the boss, at the end of every road
   drownedLeviathan: {
-    name: 'Drowned Leviathan', art: 'leviathan', size: 330, hp: [170, 176],
+    name: 'Drowned Leviathan', art: 'leviathan', size: 430, hp: [170, 176],
     moves: [
       { label: 'Rise', parts: [{ kind: 'buff', status: 'strength', n: 3 }] },
       { label: 'Tsunami', parts: [{ kind: 'multi', n: 9, times: 2 }] },

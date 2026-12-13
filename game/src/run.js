@@ -24,7 +24,6 @@ export function createRun(seed) {
   };
 }
 
-/** A random source private to this run and this room, so nothing else that draws can change it. */
 function salted(run, salt) {
   return createRandom((run.seed ^ Math.imul(run.stats.rooms + 1, 0x9e3779b1) ^ salt) >>> 0);
 }
@@ -33,7 +32,6 @@ function healRun(run, amount) {
   run.hp = Math.min(run.maxHp, run.hp + amount);
 }
 
-/** The rooms that can be walked to from where the Tidebinder stands. */
 export function reachable(run) {
   return nextRooms(run.map, run.current);
 }
@@ -236,7 +234,6 @@ function rollCardChoices(rng, bonus) {
   return cards;
 }
 
-/** Relics the Tidebinder does not hold yet: from every rarity, or none of the rare ones. */
 function rollRelics(run, count, kind, rng) {
   const owned = new Set(run.relics);
   const pool = Object.keys(RELICS).filter((id) => !owned.has(id) && (kind !== 'common' || RELICS[id].rarity !== 'rare'));

@@ -26,11 +26,11 @@ export const MAP = { cols: 8, lanes: 7, paths: 5, bossCol: 8, restCol: 7, eliteF
 export const ROOM_WEIGHTS = { battle: 0.46, event: 0.22, elite: 0.12, rest: 0.08, shop: 0.07, treasure: 0.05 };
 
 /** Where the Tidebinder and one, two or three enemies stand in a battle (x: centre, y: feet). */
-export const PLAYER_POS = { x: 250, y: 352 };
+export const PLAYER_POS = { x: 296, y: 402 };
 export const ENEMY_SLOTS = {
-  1: [{ x: 980, y: 348 }],
-  2: [{ x: 860, y: 346 }, { x: 1110, y: 342 }],
-  3: [{ x: 780, y: 350 }, { x: 985, y: 344 }, { x: 1185, y: 350 }],
+  1: [{ x: 900, y: 402 }],
+  2: [{ x: 760, y: 400 }, { x: 1010, y: 402 }],
+  3: [{ x: 596, y: 402 }, { x: 806, y: 398 }, { x: 1006, y: 402 }],
 };
 
 /** Hand layout, in playfield pixels. */

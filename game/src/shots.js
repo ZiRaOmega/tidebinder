@@ -8,7 +8,6 @@ import { makeCard } from './cards.js';
 import { nodeAt } from './map.js';
 import { announce } from './render.js';
 
-/** Walks the first road of the map to the room in column `col`, as a player who took that road would have. */
 function walkTo(run, col) {
   let room = run.map.nodes.find((entry) => entry.col === 1);
   run.path.push(room.id);
@@ -25,12 +24,14 @@ function dressRun(run) {
   run.gold = 87;
   run.hp = 61;
   run.relics.push('heartCoral', 'sharkTooth', 'urchinCrown', 'leechStone');
-  run.deck.push(
-    makeCard('pistolSnap', true), makeCard('riptide', true), makeCard('tidalPool', true),
-    makeCard('sirenSong'), makeCard('ghostHarpoon'), makeCard('abyssGaze'),
-    makeCard('abyssGaze', true), makeCard('coralSpear', true),
-  );
-  for (const card of run.deck) if (card.id === 'brineSlash' || card.id === 'reefWard' || card.id === 'undertow') card.up = true;
+  run.deck = [
+    makeCard('brineSlash', true), makeCard('brineSlash', true), makeCard('brineSlash'),
+    makeCard('reefWard', true), makeCard('reefWard'), makeCard('undertow'),
+    makeCard('eelJab', true), makeCard('riptide', true), makeCard('coralSpear', true),
+    makeCard('pistolSnap', true), makeCard('tidalPool', true), makeCard('abyssGaze'),
+    makeCard('abyssGaze', true), makeCard('grimCurrent'), makeCard('currentShift'),
+    makeCard('urchinGuard', true), makeCard('sirenSong'), makeCard('ghostHarpoon'),
+  ];
   run.stats.battles = 3;
   run.stats.turns = 27;
   run.stats.goldEarned = 122;
@@ -42,12 +43,10 @@ function openBattle(run, seed) {
   run.room = { type: 'combat', kind: 'battle', combat };
   run.screen = 'combat';
   run.map.nodes[run.current].type = 'battle';
-  // the creatures show the blows they are about to land, which is the scene worth a screenshot
   for (const enemy of combat.enemies) enemy.moveIndex = 0;
-  // the hand the scene shows is drawn from the run's own deck, so the piles still add up to it
   const staged = [
     ['tidalPool', true], ['abyssGaze', false], ['coralSpear', true], ['reefWard', true],
-    ['riptide', true], ['pistolSnap', true], ['abyssGaze', true], ['sirenSong', false],
+    ['riptide', true], ['pistolSnap', true], ['sirenSong', false], ['eelJab', true],
   ];
   const everywhere = [...combat.hand, ...combat.draw];
   const hand = [];
@@ -75,7 +74,6 @@ export function stageShot(app, name, seed) {
   if (name === 'cover') {
     walkTo(run, 4);
     announce(app, openBattle(run, seed), run.room.combat);
-    // the frame shows the last blow landing, not the rings of the plays before it
     app.fx = app.fx.filter((effect) => !['shake', 'cast', 'ring'].includes(effect.kind) && !(effect.kind === 'text' && effect.text.startsWith('Vulnerable')));
     const last = app.fx.reduce((latest, effect) => Math.max(latest, effect.at), 0);
     app.frozen = last + 0.1;

@@ -17,9 +17,7 @@ export const STATUS_INFO = {
   vulnerable: { label: 'Vulnerable', icon: 'vulnerable' },
   frail: { label: 'Frail', icon: 'frail' },
 };
-/** Statuses that fall by 1 at the end of the fighter's own turn. */
 const WEARING = ['weak', 'vulnerable', 'frail', 'thorns'];
-/** The statuses that hurt their bearer: what Cleansing Current washes away. */
 const DEBUFFS = ['weak', 'vulnerable', 'frail', 'poison'];
 
 export function freshStatuses() {
@@ -34,7 +32,6 @@ export function makeEnemy(id, index, rng) {
   return { id, index, name: def.name, hp, maxHp: hp, block: 0, statuses: freshStatuses(), moveIndex: 0, step: 0, dead: false };
 }
 
-/** The move a creature shows next: the next step of the order its definition lists. */
 function chooseMove(enemy) {
   const order = ENEMIES[enemy.id].sequence;
   enemy.moveIndex = order[enemy.step % order.length];
@@ -198,7 +195,6 @@ function addStatus(ev, unit, key, amount, index) {
   ev.push({ type: 'status', side: index < 0 ? 'player' : 'enemy', index, key, amount });
 }
 
-/** HP lost outright, past any Block: Poison and Thorns. `enemy` is null when it is the Tidebinder who loses it. */
 function suffer(combat, run, ev, enemy, amount) {
   if (enemy) {
     enemy.hp = Math.max(0, enemy.hp - amount);

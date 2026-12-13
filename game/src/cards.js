@@ -17,7 +17,6 @@ export const KEYWORDS = {
 };
 
 export const CARDS = {
-  // ---- the starting deck
   brineSlash: {
     name: 'Brine Slash', type: 'attack', rarity: 'starter', cost: 1, target: true, icon: 'slash',
     values: { dmg: 6 }, up: { dmg: 9 },
@@ -37,7 +36,6 @@ export const CARDS = {
     act: (c, t, v) => { c.deal(t, v.dmg); c.draw(v.draw); },
   },
 
-  // ---- common
   eelJab: {
     name: 'Eel Jab', type: 'attack', rarity: 'common', cost: 0, target: true, icon: 'bolt',
     values: { dmg: 3 }, up: { dmg: 5 },
@@ -105,7 +103,6 @@ export const CARDS = {
     act: (c, t, v) => c.block(v.blk),
   },
 
-  // ---- uncommon
   ghostHarpoon: {
     name: 'Ghost Harpoon', type: 'attack', rarity: 'uncommon', cost: 2, target: true, icon: 'harpoon', exhaust: true,
     values: { dmg: 14 }, up: { dmg: 18 },
@@ -173,7 +170,6 @@ export const CARDS = {
     act: (c, t, v) => c.power('draw', v.draw),
   },
 
-  // ---- rare
   typhoon: {
     name: 'Typhoon', type: 'attack', rarity: 'rare', cost: 3, icon: 'whirl',
     values: { dmg: 18, vuln: 1 }, up: { dmg: 24 },
@@ -205,7 +201,6 @@ export const CARDS = {
     act: (c, t, v) => c.power('endBlock', v.blk),
   },
 
-  // ---- what some creatures leave behind
   silt: {
     name: 'Silt', type: 'status', rarity: 'status', cost: 0, icon: 'silt', unplayable: true, ethereal: true,
     values: {}, up: {},

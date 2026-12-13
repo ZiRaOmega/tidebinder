@@ -1,6 +1,5 @@
-// Everything the screen shows and nothing else: it reads the game's state and the effects still
-// playing, paints them, and notes what can be clicked where. It never changes the rules: what is
-// drawn here was already decided by combat.js and run.js.
+// Everything the screen shows, and nothing else: it paints the game's state and the effects still
+// playing, and notes what can be clicked where. It never changes the rules.
 
 import { VIEW, HAND, PLAYER_POS, ENEMY_SLOTS, PALETTE, FONT } from './config.js';
 import { CARDS, cardCost, cardName } from './cards.js';
@@ -42,7 +41,6 @@ const POWER_LOOK = {
   nextBlock: { icon: 'veil', label: 'Veil' },
 };
 
-// ---- small drawing helpers
 
 function label(ctx, str, x, y, size, color, { weight = 700, align = 'left', baseline = 'alphabetic', maxWidth, family = FONT.ui } = {}) {
   ctx.font = `${weight} ${size}px ${family}`;
@@ -52,7 +50,6 @@ function label(ctx, str, x, y, size, color, { weight = 700, align = 'left', base
   ctx.fillText(str, x, y, maxWidth);
 }
 
-/** `str` split into lines at most `maxWidth` wide. */
 function wrapLines(ctx, str, maxWidth, size, weight = 600) {
   ctx.font = `${weight} ${size}px ${FONT.ui}`;
   const space = ctx.measureText(' ').width;
@@ -104,7 +101,6 @@ function button(ctx, app, id, x, y, w, h, str, { size = 18, tint = '#1d6f93', en
   if (enabled) hit(id, x, y, w, h);
 }
 
-/** A screen's title, centred, in the serif face with a glow. */
 function heading(ctx, str, y = 108, color = PALETTE.ink, size = 44) {
   ctx.save();
   ctx.shadowColor = 'rgba(60, 200, 255, 0.7)';
@@ -113,7 +109,6 @@ function heading(ctx, str, y = 108, color = PALETTE.ink, size = 44) {
   ctx.restore();
 }
 
-/** One thing to choose in an event, a rest or a shop: a bold line and, under it, what it does. */
 function optionRow(ctx, app, id, x, y, w, title, hint, enabled = true) {
   const hot = enabled && app.hover === id;
   ctx.beginPath();
@@ -128,7 +123,6 @@ function optionRow(ctx, app, id, x, y, w, title, hint, enabled = true) {
   if (enabled) hit(id, x, y, w, 58);
 }
 
-/** A round shield with a figure inside: Block held, mostly. */
 function badge(ctx, icon, color, value, cx, cy, radius) {
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -141,7 +135,6 @@ function badge(ctx, icon, color, value, cx, cy, radius) {
   label(ctx, value, cx, cy + 1, radius * 0.95, '#062033', { align: 'center', baseline: 'middle', weight: 900 });
 }
 
-/** A relic as a gem: its emblem in a circle ringed by its rarity's colour. */
 function relicGem(ctx, relicId, x, y, radius) {
   const relic = RELICS[relicId];
   const tone = relic.rarity === 'rare' ? '#ffb3f0' : relic.rarity === 'uncommon' ? '#7fdcff' : '#6fa3bd';
@@ -155,7 +148,6 @@ function relicGem(ctx, relicId, x, y, radius) {
   drawIcon(ctx, relic.icon, x, y, radius * 1.25, tone);
 }
 
-/** A relic offered on a panel: its gem, name, what it does, and its price where there is one. */
 function relicOffer(ctx, app, relicId, x, y, w, h, { id = null, price = null, affordable = true, sold = false } = {}) {
   const relic = RELICS[relicId];
   const hot = id && !sold && app.hover === id;
@@ -175,13 +167,15 @@ function relicOffer(ctx, app, relicId, x, y, w, h, { id = null, price = null, af
   if (id && !sold) hit(id, x, y, w, h);
 }
 
-/** A grid of small cards, centred; with `pick`, each eligible card can be clicked by its uid. */
 function cardGrid(ctx, app, cards, { top, perRow, w = 124, h = 175, gap = 12, pick = null }) {
   const left = 640 - (perRow * w + (perRow - 1) * gap) / 2;
+  const rows = Math.ceil(cards.length / perRow);
+  const room = (698 - top) / Math.max(1, rows);
+  const step = Math.min(h + gap, room);
   cards.forEach((card, index) => {
     const eligible = pick ? (pick === 'upgrade' ? !card.up && !CARDS[card.id].unplayable : true) : true;
     const x = left + (index % perRow) * (w + gap);
-    const y = top + Math.floor(index / perRow) * (h + gap);
+    const y = top + Math.floor(index / perRow) * step;
     drawCardFace(ctx, card, x, y, w, h, { playable: eligible });
     if (pick && eligible) hit(`pick:${card.uid}`, x, y, w, h);
   });
@@ -189,10 +183,18 @@ function cardGrid(ctx, app, cards, { top, perRow, w = 124, h = 175, gap = 12, pi
 
 const byType = (a, b) => 'attack skill power status'.indexOf(CARDS[a.id].type) - 'attack skill power status'.indexOf(CARDS[b.id].type) || cardName(a).localeCompare(cardName(b));
 
-// ---- effects
+/** A few cards that show what a deck is like: one attack, one skill, one power, and round again. */
+function showcase(deck, count) {
+  const groups = ['attack', 'skill', 'power', 'status'].map((type) => deck.filter((card) => CARDS[card.id].type === type));
+  const shown = [];
+  for (let round = 0; shown.length < Math.min(count, deck.length) && round < 40; round += 1) {
+    for (const group of groups) if (group[round]) shown.push(group[round]);
+  }
+  return shown.slice(0, count);
+}
+
 
 const between = (app, effect) => app.clock >= effect.at && app.clock < effect.at + effect.dur;
-/** How far an effect is through its life, from 0 to 1. */
 const phase = (app, effect) => Math.min(1, Math.max(0, (app.clock - effect.at) / effect.dur));
 
 function anchorOf(combat, side, index) {
@@ -230,7 +232,7 @@ function drawEffects(ctx, app, combat) {
       ctx.strokeStyle = '#04121d';
       ctx.lineJoin = 'round';
       const y = at.y - at.size * 0.62 - progress * 54;
-      const x = at.x + (effect.side === 'player' ? -146 : 0);
+      const x = at.x + (effect.side === 'player' ? 152 : 0);
       ctx.strokeText(effect.text, x, y);
       ctx.fillStyle = effect.color;
       ctx.fillText(effect.text, x, y);
@@ -347,7 +349,6 @@ export function announce(app, events, combat) {
   }
 }
 
-// ---- screens
 
 function drawTitle(ctx, app) {
   const now = app.clock;
@@ -459,7 +460,7 @@ function drawHealth(ctx, unit, x, y, w, tall) {
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
   ctx.stroke();
   label(ctx, `${unit.hp} / ${unit.maxHp}`, x + w / 2, y + h / 2 + 1, tall ? 15 : 13.5, '#ffffff', { align: 'center', baseline: 'middle', weight: 800 });
-  if (unit.block > 0) badge(ctx, 'shield', PALETTE.block, String(unit.block), x + w + 16, y + h / 2, tall ? 26 : 21);
+  if (unit.block > 0) badge(ctx, 'shield', PALETTE.block, String(unit.block), x + w + (tall ? 22 : 18), y + h / 2, tall ? 26 : 22);
 }
 
 /** The statuses on a fighter, as a row of chips: an emblem and a figure for each. `words` spells them out where there is room. */
@@ -508,7 +509,6 @@ function drawPowers(ctx, combat, cx, y) {
   }
 }
 
-/** Where each card in the hand lies: fanned across the bottom, lifted when hovered or chosen. */
 function handLayout(app) {
   const hand = app.run.room.combat.hand;
   const count = hand.length;
@@ -538,7 +538,6 @@ function drawHand(ctx, app) {
       ctx.strokeStyle = PALETTE.gold;
       ctx.stroke();
     }
-    label(ctx, String(index + 1), x + HAND.cardW - 15, y + 20, 12, 'rgba(233, 243, 250, 0.75)', { align: 'center', baseline: 'middle', weight: 800 });
     hit(`card:${index}`, x, y, HAND.cardW, HAND.cardH);
   }
 }
@@ -591,8 +590,8 @@ function drawCombat(ctx, app) {
   const now = app.clock;
   const slots = ENEMY_SLOTS[Math.min(3, combat.enemies.length)] ?? ENEMY_SLOTS[1];
 
-  app.log.slice(-4).forEach((line, index, shown) => {
-    label(ctx, line, 20, 82 + index * 20, 14, `rgba(233, 243, 250, ${0.4 + 0.6 * ((index + 1) / shown.length)})`, { weight: 600, maxWidth: 420 });
+  app.log.slice(-2).forEach((line, index, shown) => {
+    label(ctx, line, 22, 80 + index * 19, 14.5, `rgba(233, 243, 250, ${0.55 + 0.45 * ((index + 1) / shown.length)})`, { weight: 600, maxWidth: 470 });
   });
   if (app.selected !== null && CARDS[combat.hand[app.selected].id].target) label(ctx, 'Choose a target', 640, 150, 17, PALETTE.gold, { align: 'center', weight: 800 });
 
@@ -605,7 +604,7 @@ function drawCombat(ctx, app) {
     const size = def.size;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 4, size * 0.44, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 4, size * 0.46, 12, 0, 0, Math.PI * 2);
     ctx.fill();
     if (y - size * 1.02 - 58 < 66) drawIntent(ctx, app, combat, enemy, x - size * 0.82, y - size * 0.92);
     else drawIntent(ctx, app, combat, enemy, x, y - size * 1.02 - 58);
@@ -620,33 +619,33 @@ function drawCombat(ctx, app) {
       ctx.setLineDash([]);
     }
     drawCreature(ctx, def.art, x, y, size, now + enemy.index * 1.7, flashOf(app, enemy.index), false);
-    drawHealth(ctx, enemy, x - 78, y + 16, 156, false);
-    drawStatuses(ctx, enemy, x, y + 40);
+    drawHealth(ctx, enemy, x - 85, y + 16, 170, false);
+    drawStatuses(ctx, enemy, x, y + 38);
     hit(`enemy:${enemy.index}`, x - size * 0.52, y - size * 1.1, size * 1.04, size * 1.16);
   }
 
   const player = combat.player;
   ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
   ctx.beginPath();
-  ctx.ellipse(PLAYER_POS.x, PLAYER_POS.y + 4, 92, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(PLAYER_POS.x, PLAYER_POS.y + 4, 112, 12, 0, 0, Math.PI * 2);
   ctx.fill();
-  drawCreature(ctx, 'tidebinder', PLAYER_POS.x, PLAYER_POS.y, 196, now, flashOf(app, -1), true);
-  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: player.block }, PLAYER_POS.x - 95, PLAYER_POS.y + 16, 190, true);
-  drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 42, true);
-  drawPowers(ctx, combat, PLAYER_POS.x, PLAYER_POS.y + 74);
+  drawCreature(ctx, 'tidebinder', PLAYER_POS.x, PLAYER_POS.y, 240, now, flashOf(app, -1), true);
+  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: player.block }, PLAYER_POS.x - 110, PLAYER_POS.y + 16, 220, true);
+  drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 38, true);
+  drawPowers(ctx, combat, PLAYER_POS.x, PLAYER_POS.y + 66);
 
-  const shade = ctx.createLinearGradient(0, 430, 0, VIEW.height);
+  const shade = ctx.createLinearGradient(0, 410, 0, VIEW.height);
   shade.addColorStop(0, 'rgba(3, 12, 20, 0)');
   shade.addColorStop(1, 'rgba(3, 12, 20, 0.6)');
   ctx.fillStyle = shade;
-  ctx.fillRect(0, 430, VIEW.width, VIEW.height - 430);
+  ctx.fillRect(0, 410, VIEW.width, VIEW.height - 410);
 
   drawHand(ctx, app);
   drawEnergy(ctx, app);
-  button(ctx, app, 'endTurn', 1128, 386, 132, 46, 'End Turn', { size: 19, enabled: !combat.over });
-  pileButton(ctx, app, 'draw', 'Draw', combat.draw.length, 444);
-  pileButton(ctx, app, 'discard', 'Discard', combat.discard.length, 486);
-  if (combat.exhaust.length) pileButton(ctx, app, 'exhaust', 'Exhaust', combat.exhaust.length, 528);
+  button(ctx, app, 'endTurn', 1128, 470, 132, 46, 'End Turn', { size: 19, enabled: !combat.over });
+  pileButton(ctx, app, 'draw', 'Draw', combat.draw.length, 526);
+  pileButton(ctx, app, 'discard', 'Discard', combat.discard.length, 568);
+  if (combat.exhaust.length) pileButton(ctx, app, 'exhaust', 'Exhaust', combat.exhaust.length, 610);
   drawEffects(ctx, app, combat);
 }
 
@@ -817,17 +816,17 @@ function drawOver(ctx, app) {
     label(ctx, String(value), x, 186, 28, PALETTE.ink, { align: 'center', weight: 800 });
     label(ctx, name, x, 208, 14, PALETTE.dim, { align: 'center', weight: 600 });
   });
-  label(ctx, `Your final deck  ·  ${run.deck.length} cards`, 640, 254, 18, PALETTE.ink, { align: 'center', weight: 700 });
-  cardGrid(ctx, app, run.deck.slice().sort(byType).slice(0, 20), { top: 270, perRow: 10, w: 112, h: 158, gap: 12 });
-  if (run.deck.length > 20) label(ctx, `and ${run.deck.length - 20} more`, 640, 612, 14, PALETTE.dim, { align: 'center', weight: 600 });
-  button(ctx, app, 'newRun', 556, 648, 168, 44, 'New Run', { size: 19 });
+  label(ctx, `Your final deck  ·  ${run.deck.length} cards`, 640, 232, 18, PALETTE.ink, { align: 'center', weight: 700 });
+  cardGrid(ctx, app, showcase(run.deck, 12), { top: 244, perRow: 6, w: 140, h: 190, gap: 14 });
+  if (run.deck.length > 12) label(ctx, `and ${run.deck.length - 12} more cards in the deck`, 470, 668, 15, PALETTE.dim, { align: 'center', weight: 600 });
+  button(ctx, app, 'newRun', 790, 642, 180, 46, 'New Run', { size: 19 });
 }
 
 function drawOverlay(ctx, app) {
   const run = app.run;
   const name = run.overlay;
   const picking = name === 'upgrade' || name === 'remove';
-  ctx.fillStyle = 'rgba(2, 8, 15, 0.84)';
+  ctx.fillStyle = '#040e18';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   const cards = name === 'deck' || picking ? run.deck.slice().sort(byType) : run.room.combat[name];
   const titles = {
@@ -847,7 +846,7 @@ function drawOverlay(ctx, app) {
     exhaust: 'Gone for the rest of this battle.',
   };
   if (notes[name]) label(ctx, notes[name], 640, 102, 15, PALETTE.dim, { align: 'center', weight: 600 });
-  cardGrid(ctx, app, cards, { top: 124, perRow: 9, pick: picking ? name : null });
+  cardGrid(ctx, app, cards, { top: 118, perRow: 7, w: 142, h: 200, gap: 16, pick: picking ? name : null });
   button(ctx, app, 'close', 1112, 46, 144, 38, picking ? 'Cancel' : 'Close', { size: 15, tint: '#155a7a' });
 }
 
@@ -865,7 +864,6 @@ function drawRun(ctx, app) {
   if (run.overlay) drawOverlay(ctx, app);
 }
 
-/** The one renderer: scales the 1280x720 playfield to the window, paints the game, and keeps the list of what can be clicked. */
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   const view = { scale: 1, x: 0, y: 0, dpr: 1 };

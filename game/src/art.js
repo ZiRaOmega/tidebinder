@@ -1,13 +1,11 @@
-// Procedural art, drawn from code and borrowing nothing: the sea, the creatures, the Tidebinder,
-// the icons and a card's face. Every function takes a canvas context, a place and a size; creatures
-// stand with their feet on (x, y), their idle motion driven by the game's clock.
+// Procedural art: the sea, the creatures, the Tidebinder, the icons and a card's face, all drawn
+// from code. Creatures stand with their feet on (x, y), their idle motion from the game's clock.
 
 import { PALETTE, FONT } from './config.js';
 import { CARDS, KEYWORDS, cardCost, cardName, cardText } from './cards.js';
 
 const OUTLINE = '#06121f';
 
-/** The line every creature is drawn with, so they all share one weight of outline. */
 function outlined(ctx, size) {
   ctx.strokeStyle = OUTLINE;
   ctx.lineWidth = size * 0.03;
@@ -33,7 +31,6 @@ function eye(ctx, x, y, radius, iris = '#ffe45c') {
   ctx.fill();
 }
 
-/** One tooth, hanging from (x, y): pointing down for a positive length, up for a negative one. */
 function tooth(ctx, x, y, length) {
   const half = Math.abs(length) * 0.32;
   ctx.beginPath();
@@ -43,8 +40,6 @@ function tooth(ctx, x, y, length) {
   ctx.closePath();
   ctx.fill();
 }
-
-// ---- creatures, each drawn about the origin with its feet at y = 0 and its head toward -x
 
 function razer(ctx, s, t) {
   const w = s * 0.95;
@@ -90,138 +85,202 @@ function razer(ctx, s, t) {
 
 function wisp(ctx, s, t) {
   const cy = -s * 0.62 + Math.sin(t * 2.4) * s * 0.05;
-  const glow = ctx.createRadialGradient(0, cy, 0, 0, cy, s * 0.6);
-  glow.addColorStop(0, 'rgba(150, 255, 220, 0.75)');
-  glow.addColorStop(0.5, 'rgba(90, 230, 210, 0.25)');
-  glow.addColorStop(1, 'rgba(90, 230, 210, 0)');
-  ctx.fillStyle = glow;
+  const halo = ctx.createRadialGradient(0, cy, s * 0.12, 0, cy, s * 0.62);
+  halo.addColorStop(0, 'rgba(170, 255, 235, 0.5)');
+  halo.addColorStop(0.55, 'rgba(90, 230, 210, 0.18)');
+  halo.addColorStop(1, 'rgba(90, 230, 210, 0)');
+  ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(0, cy, s * 0.6, 0, Math.PI * 2);
+  ctx.arc(0, cy, s * 0.62, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(120, 245, 220, 0.7)';
-  ctx.lineWidth = s * 0.05;
+  ctx.strokeStyle = 'rgba(130, 250, 225, 0.75)';
+  ctx.lineWidth = s * 0.038;
   ctx.lineCap = 'round';
   for (let tail = -1; tail <= 1; tail += 1) {
     ctx.beginPath();
-    ctx.moveTo(tail * s * 0.1, cy + s * 0.1);
-    ctx.quadraticCurveTo(tail * s * 0.2 + Math.sin(t * 3 + tail) * s * 0.06, cy + s * 0.3, tail * s * 0.16, cy + s * 0.46);
+    ctx.moveTo(tail * s * 0.09, cy + s * 0.16);
+    ctx.bezierCurveTo(tail * s * 0.24 + Math.sin(t * 3 + tail) * s * 0.08, cy + s * 0.34, tail * s * 0.1, cy + s * 0.46, tail * s * 0.18, cy + s * 0.56);
     ctx.stroke();
   }
-  outlined(ctx, s);
-  const core = ctx.createRadialGradient(-s * 0.06, cy - s * 0.06, 0, 0, cy, s * 0.26);
-  core.addColorStop(0, '#eafff7');
-  core.addColorStop(1, '#34c9b3');
+  ctx.strokeStyle = '#9dffe8';
+  ctx.lineWidth = s * 0.022;
+  ctx.beginPath();
+  ctx.ellipse(0, cy, s * 0.3, s * 0.34, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  const core = ctx.createRadialGradient(-s * 0.04, cy - s * 0.05, 0, 0, cy, s * 0.2);
+  core.addColorStop(0, '#f4fffb');
+  core.addColorStop(1, '#3fd6bd');
   ctx.fillStyle = core;
   ctx.beginPath();
-  ctx.arc(0, cy, s * 0.25, 0, Math.PI * 2);
+  ctx.arc(0, cy, s * 0.19, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = s * 0.02;
   ctx.stroke();
-  ctx.fillStyle = '#062a2a';
   for (const side of [-1, 1]) {
+    ctx.fillStyle = '#04201c';
     ctx.beginPath();
-    ctx.ellipse(side * s * 0.08 - s * 0.02, cy - s * 0.02, s * 0.035, s * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(side * s * 0.055, cy - s * 0.02, s * 0.028, s * 0.045, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d9fff5';
+    ctx.beginPath();
+    ctx.ellipse(side * s * 0.06, cy - s * 0.03, s * 0.012, s * 0.018, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.strokeStyle = '#04201c';
+  ctx.lineWidth = s * 0.016;
+  ctx.beginPath();
+  ctx.arc(0, cy + s * 0.09, s * 0.045, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.stroke();
 }
 
 function brute(ctx, s, t) {
-  const w = s * 0.9;
-  const h = s * 0.75;
+  const w = s * 0.95;
+  const h = s * 0.8;
   outlined(ctx, s);
-  ctx.fillStyle = '#7d8f8a';
   for (const side of [-1, 1]) {
+    const arm = ctx.createLinearGradient(0, -h * 0.55, 0, 0);
+    arm.addColorStop(0, '#8aa39a');
+    arm.addColorStop(1, '#42554f');
+    ctx.fillStyle = arm;
     ctx.beginPath();
-    ctx.ellipse(side * w * 0.46, -h * 0.3, w * 0.13, h * 0.3, side * 0.25, 0, Math.PI * 2);
+    ctx.ellipse(side * w * 0.46, -h * 0.26, w * 0.12, h * 0.26, side * 0.22, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#e8dcc2';
+    for (let claw = 0; claw < 3; claw += 1) {
+      ctx.beginPath();
+      ctx.arc(side * w * (0.42 + claw * 0.05), -h * 0.03, s * 0.028, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
-  const shell = ctx.createLinearGradient(0, -h, 0, 0);
-  shell.addColorStop(0, '#b9c7bf');
-  shell.addColorStop(1, '#56695f');
+  const shell = ctx.createLinearGradient(0, -h * 1.02, 0, 0);
+  shell.addColorStop(0, '#7f948b');
+  shell.addColorStop(0.45, '#4a5f57');
+  shell.addColorStop(1, '#26332f');
   ctx.fillStyle = shell;
   ctx.beginPath();
-  ctx.moveTo(-w * 0.4, 0);
-  ctx.quadraticCurveTo(-w * 0.45, -h * 1.05, 0, -h);
-  ctx.quadraticCurveTo(w * 0.45, -h * 1.05, w * 0.4, 0);
+  ctx.moveTo(-w * 0.42, -h * 0.02);
+  ctx.quadraticCurveTo(-w * 0.5, -h * 0.9, 0, -h * 1.0);
+  ctx.quadraticCurveTo(w * 0.5, -h * 0.9, w * 0.42, -h * 0.02);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#2f3d38';
-  ctx.lineWidth = s * 0.02;
-  for (const y of [-h * 0.3, -h * 0.55]) {
+  ctx.strokeStyle = 'rgba(230, 255, 245, 0.5)';
+  ctx.lineWidth = s * 0.014;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.3, -h * 0.86);
+  ctx.quadraticCurveTo(0, -h * 1.02, w * 0.3, -h * 0.86);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(10, 24, 20, 0.55)';
+  ctx.lineWidth = s * 0.018;
+  for (const line of [0.68, 0.42, 0.18]) {
     ctx.beginPath();
-    ctx.moveTo(-w * 0.36, y);
-    ctx.quadraticCurveTo(0, y - h * 0.14, w * 0.36, y);
+    ctx.moveTo(-w * 0.4 * (1 - line * 0.3), -h * line);
+    ctx.quadraticCurveTo(0, -h * (line + 0.12), w * 0.4 * (1 - line * 0.3), -h * line);
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(0, -h * 0.98);
-  ctx.stroke();
   ctx.fillStyle = '#efe6d2';
-  for (const [bx, by] of [[-0.22, -0.2], [0.2, -0.42], [-0.1, -0.72], [0.14, -0.12]]) {
+  for (const [bx, by, size] of [[-0.24, -0.72, 0.035], [0.26, -0.6, 0.028], [0.02, -0.3, 0.03], [0.16, -0.86, 0.022]]) {
     ctx.beginPath();
-    ctx.arc(bx * w, by * h, s * 0.04, 0, Math.PI * 2);
+    ctx.arc(bx * w, by * h, s * size, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#1a2220';
+  ctx.fillStyle = '#101a17';
   ctx.beginPath();
-  ctx.ellipse(-w * 0.14, -h * 0.2, w * 0.17, h * 0.1, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -h * 0.56, w * 0.24, h * 0.11, 0, 0, Math.PI * 2);
   ctx.fill();
-  eye(ctx, -w * 0.22, -h * 0.21, s * 0.035);
-  eye(ctx, -w * 0.06, -h * 0.21, s * 0.035);
+  eye(ctx, -w * 0.09, -h * 0.56, s * 0.03, '#ffd35c');
+  eye(ctx, w * 0.09, -h * 0.56, s * 0.03, '#ffd35c');
+  ctx.fillStyle = '#101a17';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.17, -h * 0.44);
+  ctx.quadraticCurveTo(0, -h * 0.34, w * 0.17, -h * 0.44);
+  ctx.quadraticCurveTo(0, -h * 0.4, -w * 0.17, -h * 0.44);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f1e9d6';
+  for (let fang = -2; fang <= 2; fang += 1) {
+    const fx = fang * w * 0.055;
+    ctx.beginPath();
+    ctx.moveTo(fx - s * 0.016, -h * 0.425);
+    ctx.lineTo(fx + s * 0.016, -h * 0.425);
+    ctx.lineTo(fx, -h * 0.385);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 function harpy(ctx, s, t) {
-  const flap = Math.sin(t * 4) * 0.22;
-  const cy = -s * 0.58;
+  const flap = Math.sin(t * 4) * 0.2;
+  const cy = -s * 0.6;
   outlined(ctx, s);
-  ctx.fillStyle = '#c9d6e8';
   for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(0, cy);
-    ctx.quadraticCurveTo(side * s * 0.2, cy - s * 0.5, side * s * 0.55, cy - s * 0.35 - flap * s);
-    ctx.lineTo(side * s * 0.3, cy - s * 0.05);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const wing = ctx.createLinearGradient(0, cy - s * 0.4, side * s * 0.6, cy + s * 0.1);
+    wing.addColorStop(0, '#e8eef6');
+    wing.addColorStop(1, '#7d8fa6');
+    ctx.fillStyle = wing;
+    for (let feather = 0; feather < 3; feather += 1) {
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.06, cy - s * 0.05);
+      ctx.quadraticCurveTo(side * s * 0.28, cy - s * 0.36 - feather * s * 0.05 + flap * s * 0.4, side * (s * 0.6 - feather * s * 0.06), cy - s * 0.28 + feather * s * 0.14 - flap * s);
+      ctx.quadraticCurveTo(side * s * 0.3, cy + s * 0.02 + feather * s * 0.1, side * s * 0.06, cy + s * 0.06);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
   }
-  const body = ctx.createLinearGradient(0, cy - s * 0.25, 0, cy + s * 0.3);
-  body.addColorStop(0, '#f4f7fb');
-  body.addColorStop(1, '#9fb3c8');
+  const body = ctx.createLinearGradient(0, cy - s * 0.3, 0, cy + s * 0.34);
+  body.addColorStop(0, '#f4f8fc');
+  body.addColorStop(1, '#8fa3ba');
   ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.ellipse(0, cy, s * 0.2, s * 0.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, cy + s * 0.02, s * 0.2, s * 0.32, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(60, 82, 108, 0.4)';
+  ctx.lineWidth = s * 0.014;
+  for (let row = 0; row < 3; row += 1) {
+    ctx.beginPath();
+    ctx.arc(0, cy + s * 0.02 + row * s * 0.08, s * 0.1, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#f7fbff';
   ctx.beginPath();
-  ctx.arc(-s * 0.08, cy - s * 0.34, s * 0.13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#ffb340';
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.19, cy - s * 0.38);
-  ctx.lineTo(-s * 0.37, cy - s * 0.3);
-  ctx.lineTo(-s * 0.18, cy - s * 0.26);
-  ctx.closePath();
+  ctx.arc(-s * 0.04, cy - s * 0.36, s * 0.135, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#ff6a4d';
   ctx.beginPath();
-  ctx.moveTo(-s * 0.04, cy - s * 0.46);
-  ctx.lineTo(s * 0.06, cy - s * 0.67);
-  ctx.lineTo(s * 0.1, cy - s * 0.42);
+  ctx.moveTo(-s * 0.02, cy - s * 0.48);
+  ctx.lineTo(s * 0.1, cy - s * 0.66);
+  ctx.lineTo(s * 0.16, cy - s * 0.42);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  eye(ctx, -s * 0.12, cy - s * 0.37, s * 0.035, '#2b3a4d');
+  ctx.fillStyle = '#ffb340';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.16, cy - s * 0.4);
+  ctx.lineTo(-s * 0.34, cy - s * 0.32);
+  ctx.lineTo(-s * 0.18, cy - s * 0.26);
+  ctx.quadraticCurveTo(-s * 0.14, cy - s * 0.32, -s * 0.16, cy - s * 0.4);
+  ctx.fill();
+  ctx.stroke();
+  eye(ctx, -s * 0.08, cy - s * 0.4, s * 0.034, '#2b3a4d');
   ctx.strokeStyle = '#ffb340';
-  ctx.lineWidth = s * 0.03;
+  ctx.lineWidth = s * 0.032;
+  ctx.lineCap = 'round';
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(side * s * 0.07, cy + s * 0.27);
-    ctx.lineTo(side * s * 0.08, 0);
+    ctx.moveTo(side * s * 0.08, cy + s * 0.3);
+    ctx.lineTo(side * s * 0.09, -s * 0.01);
     ctx.stroke();
+    for (const toe of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.09, -s * 0.005);
+      ctx.lineTo(side * s * 0.09 + toe * s * 0.045, s * 0.005);
+      ctx.stroke();
+    }
   }
 }
 
@@ -524,96 +583,88 @@ function leviathan(ctx, s, t) {
 
 /** The Tidebinder: a hooded figure in a sea-blue cloak, a lit lantern held high on a driftwood staff. */
 function tidebinder(ctx, s, t) {
-  const bob = Math.sin(t * 2.2) * s * 0.02;
+  const bob = Math.sin(t * 2.2) * s * 0.018;
   ctx.translate(0, bob);
   outlined(ctx, s);
-  const cloak = ctx.createLinearGradient(0, -s * 0.9, 0, 0);
+  const cloak = ctx.createLinearGradient(0, -s * 0.86, 0, 0);
   cloak.addColorStop(0, '#2fb9d8');
-  cloak.addColorStop(1, '#14506e');
+  cloak.addColorStop(0.55, '#1a7fa0');
+  cloak.addColorStop(1, '#0e4460');
   ctx.fillStyle = cloak;
   ctx.beginPath();
-  ctx.moveTo(0, -s * 0.82);
-  ctx.quadraticCurveTo(s * 0.36, -s * 0.6, s * 0.3, 0);
-  ctx.lineTo(-s * 0.3, 0);
-  ctx.quadraticCurveTo(-s * 0.36, -s * 0.6, 0, -s * 0.82);
+  ctx.moveTo(0, -s * 0.86);
+  ctx.quadraticCurveTo(s * 0.22, -s * 0.7, s * 0.26, -s * 0.34);
+  ctx.quadraticCurveTo(s * 0.34, -s * 0.1, s * 0.32, 0);
+  for (let scallop = 3; scallop >= -3; scallop -= 1) {
+    ctx.arc(scallop * s * 0.092, -s * 0.012, s * 0.048, 0, Math.PI, false);
+  }
+  ctx.quadraticCurveTo(-s * 0.34, -s * 0.1, -s * 0.26, -s * 0.34);
+  ctx.quadraticCurveTo(-s * 0.22, -s * 0.7, 0, -s * 0.86);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // the hem, scalloped where the cloak meets the water
-  ctx.fillStyle = '#17607f';
+  ctx.strokeStyle = 'rgba(160, 240, 255, 0.35)';
+  ctx.lineWidth = s * 0.012;
   ctx.beginPath();
-  for (let scallop = -2; scallop <= 2; scallop += 1) {
-    ctx.arc(scallop * s * 0.105, -s * 0.02, s * 0.055, Math.PI, 0, true);
-  }
-  ctx.fill();
+  ctx.moveTo(-s * 0.1, -s * 0.62);
+  ctx.quadraticCurveTo(-s * 0.18, -s * 0.3, -s * 0.16, -s * 0.06);
+  ctx.moveTo(s * 0.08, -s * 0.58);
+  ctx.quadraticCurveTo(s * 0.16, -s * 0.28, s * 0.14, -s * 0.06);
   ctx.stroke();
-  // a belt, and the pearl that keeps the tide bound
   ctx.strokeStyle = '#8a6a3a';
-  ctx.lineWidth = s * 0.035;
+  ctx.lineWidth = s * 0.03;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.22, -s * 0.3);
-  ctx.lineTo(s * 0.22, -s * 0.3);
+  ctx.moveTo(-s * 0.2, -s * 0.32);
+  ctx.lineTo(s * 0.2, -s * 0.32);
   ctx.stroke();
-  ctx.fillStyle = '#dffbff';
+  ctx.fillStyle = '#e8feff';
   ctx.beginPath();
-  ctx.arc(0, -s * 0.3, s * 0.035, 0, Math.PI * 2);
+  ctx.arc(0, -s * 0.32, s * 0.03, 0, Math.PI * 2);
   ctx.fill();
-  // an arm to the staff, and one holding the cloak
-  ctx.strokeStyle = '#2b9cbd';
-  ctx.lineWidth = s * 0.06;
-  ctx.beginPath();
-  ctx.moveTo(s * 0.14, -s * 0.52);
-  ctx.quadraticCurveTo(s * 0.3, -s * 0.44, s * 0.36, -s * 0.28);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.14, -s * 0.5);
-  ctx.quadraticCurveTo(-s * 0.26, -s * 0.36, -s * 0.24, -s * 0.2);
-  ctx.stroke();
-  // the hood, and the shadow it casts on the face
   ctx.fillStyle = '#1c6a8c';
   ctx.beginPath();
-  ctx.ellipse(0, -s * 0.8, s * 0.185, s * 0.175, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#071d2b';
-  ctx.beginPath();
-  ctx.ellipse(0, -s * 0.79, s * 0.125, s * 0.105, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // a shoulder cape over the cloak
-  ctx.fillStyle = '#1f7fa0';
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.3, -s * 0.62);
-  ctx.quadraticCurveTo(0, -s * 0.5, s * 0.3, -s * 0.62);
-  ctx.quadraticCurveTo(s * 0.2, -s * 0.44, 0, -s * 0.44);
-  ctx.quadraticCurveTo(-s * 0.2, -s * 0.44, -s * 0.3, -s * 0.62);
+  ctx.moveTo(-s * 0.19, -s * 0.72);
+  ctx.quadraticCurveTo(-s * 0.16, -s * 1.02, 0, -s * 1.04);
+  ctx.quadraticCurveTo(s * 0.16, -s * 1.02, s * 0.19, -s * 0.72);
+  ctx.quadraticCurveTo(s * 0.1, -s * 0.62, 0, -s * 0.62);
+  ctx.quadraticCurveTo(-s * 0.1, -s * 0.62, -s * 0.19, -s * 0.72);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#d6fbff';
+  ctx.fillStyle = '#06161f';
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 0.795, s * 0.115, s * 0.1, 0, 0, Math.PI * 2);
+  ctx.fill();
   for (const side of [-1, 1]) {
+    ctx.fillStyle = '#d9fbff';
     ctx.beginPath();
-    ctx.ellipse(side * s * 0.045, -s * 0.79, s * 0.02, s * 0.03, 0, 0, Math.PI * 2);
+    ctx.ellipse(side * s * 0.048, -s * 0.8, s * 0.021, s * 0.028, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = '#6b4a2b';
-  ctx.lineWidth = s * 0.035;
+  ctx.strokeStyle = '#7d5836';
+  ctx.lineWidth = s * 0.032;
   ctx.beginPath();
-  ctx.moveTo(s * 0.36, s * 0.02);
-  ctx.lineTo(s * 0.44, -s * 0.92);
+  ctx.moveTo(-s * 0.3, s * 0.02);
+  ctx.quadraticCurveTo(-s * 0.42, -s * 0.45, -s * 0.5, -s * 0.88);
   ctx.stroke();
-  const glow = ctx.createRadialGradient(s * 0.44, -s * 1.0, 0, s * 0.44, -s * 1.0, s * 0.3);
-  glow.addColorStop(0, 'rgba(255, 236, 150, 0.95)');
-  glow.addColorStop(0.35, 'rgba(255, 200, 90, 0.45)');
+  const glow = ctx.createRadialGradient(-s * 0.53, -s * 1.02, 0, -s * 0.53, -s * 1.02, s * 0.34);
+  glow.addColorStop(0, 'rgba(255, 240, 170, 0.95)');
+  glow.addColorStop(0.3, 'rgba(255, 205, 110, 0.5)');
   glow.addColorStop(1, 'rgba(255, 190, 80, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(s * 0.44, -s * 1.0, s * 0.3, 0, Math.PI * 2);
+  ctx.arc(-s * 0.53, -s * 1.02, s * 0.34, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffe9a6';
   ctx.beginPath();
-  ctx.roundRect(s * 0.38, -s * 1.06, s * 0.12, s * 0.14, s * 0.03);
+  ctx.roundRect(-s * 0.59, -s * 1.1, s * 0.12, s * 0.15, s * 0.03);
   ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#2b9cbd';
+  ctx.lineWidth = s * 0.055;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.16, -s * 0.5);
+  ctx.quadraticCurveTo(-s * 0.3, -s * 0.52, -s * 0.36, -s * 0.6);
   ctx.stroke();
 }
 
@@ -637,7 +688,6 @@ export function drawCreature(ctx, art, x, y, size, clock, flash = 0, flip = fals
   }
 }
 
-// ---- icons, each drawn in a unit square about the origin with the caller's stroke and fill
 
 const trace = (ctx, points, close = false) => {
   ctx.beginPath();
@@ -660,7 +710,6 @@ const line = (ctx, points) => { trace(ctx, points); ctx.stroke(); };
 
 const ICONS = {
   slash: (c, k) => {
-    // one blade, its guard and the arc it cuts: an attack, not a cross
     poly(c, [[-0.1, -0.46], [0.02, -0.34], [0.22, 0.16], [0.04, 0.3]], k);
     c.lineWidth = 0.09;
     line(c, [[-0.16, 0.16], [0.24, 0.02]]);
@@ -755,7 +804,6 @@ export function drawIcon(ctx, name, x, y, size, color, accent = OUTLINE) {
   ctx.restore();
 }
 
-// ---- the water and what stands in it
 
 /** The sea: a gradient, shafts of light from the surface and drifting plankton; with `ledge`, the reef the fighters stand on and its kelp. */
 export function drawSea(ctx, width, height, clock, ledge) {
@@ -795,33 +843,45 @@ export function drawSea(ctx, width, height, clock, ledge) {
   }
   if (!ledge) return;
 
-  const rock = ctx.createLinearGradient(0, 410, 0, 464);
-  rock.addColorStop(0, '#12374d');
-  rock.addColorStop(1, '#071826');
+  const rock = ctx.createLinearGradient(0, 386, 0, 452);
+  rock.addColorStop(0, '#16506b');
+  rock.addColorStop(0.35, '#0d3249');
+  rock.addColorStop(1, '#061622');
   ctx.fillStyle = rock;
   ctx.beginPath();
-  ctx.moveTo(0, 436);
-  ctx.bezierCurveTo(300, 414, 900, 420, width, 430);
-  ctx.lineTo(width, 464);
-  ctx.lineTo(0, 464);
+  ctx.moveTo(0, 404);
+  ctx.bezierCurveTo(300, 386, 900, 392, width, 400);
+  ctx.lineTo(width, 452);
+  ctx.lineTo(0, 452);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(150, 230, 255, 0.3)';
+  ctx.strokeStyle = 'rgba(150, 230, 255, 0.35)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(0, 436);
-  ctx.bezierCurveTo(300, 414, 900, 420, width, 430);
+  ctx.moveTo(0, 404);
+  ctx.bezierCurveTo(300, 386, 900, 392, width, 400);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120, 190, 220, 0.18)';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(1090, 404);
+  ctx.lineTo(1010, 210);
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(1042, 300);
+  ctx.lineTo(1130, 262);
   ctx.stroke();
   ctx.lineCap = 'round';
   for (let stalk = 0; stalk < 6; stalk += 1) {
-    const x = [70, 150, 520, 600, 1252, 1218][stalk];
-    const tall = 100 + (stalk % 3) * 40;
+    const x = [60, 150, 430, 520, 1256, 1214][stalk];
+    const tall = 120 + (stalk % 3) * 46;
     const sway = Math.sin(clock * 0.9 + stalk * 1.7) * 15;
     ctx.strokeStyle = stalk % 2 ? 'rgba(46, 160, 128, 0.55)' : 'rgba(38, 132, 118, 0.5)';
     ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.moveTo(x, 442);
-    ctx.quadraticCurveTo(x + sway * 0.3, 442 - tall * 0.5, x + sway, 442 - tall);
+    ctx.moveTo(x, 410);
+    ctx.quadraticCurveTo(x + sway * 0.3, 410 - tall * 0.5, x + sway, 410 - tall);
     ctx.stroke();
   }
 }
@@ -855,7 +915,6 @@ export function drawScene(ctx, scene, x, y, w, h, clock) {
   ctx.stroke();
 }
 
-// ---- cards
 
 const FRAME = {
   attack: ['#6b2a22', '#26100d'],
@@ -864,7 +923,6 @@ const FRAME = {
   status: ['#2c333c', '#15181d'],
 };
 
-/** `str` split into lines at most `maxWidth` wide, in the context's current font. */
 function wrapCached(ctx, str, maxWidth) {
   const space = ctx.measureText(' ').width;
   const lines = [[]];
@@ -877,7 +935,6 @@ function wrapCached(ctx, str, maxWidth) {
   return lines.map((words) => ({ words, space }));
 }
 
-/** Pre-wrapped lines drawn centred, numbers and keywords in their own colours. */
 function richTextLines(ctx, lines, cx, top, lineHeight, colors) {
   lines.forEach((line, index) => {
     const total = line.words.reduce((sum, entry) => sum + entry.width, 0) + line.space * (line.words.length - 1);
@@ -897,30 +954,6 @@ function text(ctx, str, x, y, size, color, { weight = 700, align = 'left', basel
   ctx.textAlign = align;
   ctx.textBaseline = baseline;
   ctx.fillText(str, x, y, maxWidth);
-}
-
-/** A card's words, wrapped and centred: its numbers in one colour, its keywords in another. */
-function richText(ctx, str, cx, top, maxWidth, size, lineHeight, colors) {
-  ctx.font = `600 ${size}px ${FONT.ui}`;
-  ctx.textBaseline = 'alphabetic';
-  const space = ctx.measureText(' ').width;
-  const lines = [[]];
-  for (const word of str.split(' ')) {
-    const width = ctx.measureText(word).width;
-    const current = lines[lines.length - 1];
-    if (current.length && current.reduce((sum, entry) => sum + entry.width, 0) + space * current.length + width > maxWidth) lines.push([]);
-    lines[lines.length - 1].push({ word, width });
-  }
-  lines.forEach((words, index) => {
-    const total = words.reduce((sum, entry) => sum + entry.width, 0) + space * (words.length - 1);
-    let x = cx - total / 2;
-    ctx.textAlign = 'left';
-    for (const entry of words) {
-      ctx.fillStyle = /^\d+$/.test(entry.word) ? colors.number : KEYWORDS[entry.word] ? colors.word : '#e9f3fa';
-      ctx.fillText(entry.word, x, top + index * lineHeight);
-      x += entry.width + space;
-    }
-  });
 }
 
 /** A card as it lies on the table: its frame by type, cost, name, emblem, type line and what it does. */
@@ -989,7 +1022,6 @@ export function drawCardFace(ctx, inst, x, y, w, h, state = {}) {
   drawIcon(ctx, def.icon, w / 2, top + artHeight / 2, 46 * k, tint);
 
   text(ctx, `${def.type.toUpperCase()}${def.exhaust ? ' · EXHAUST' : ''}`, w / 2, 150 * k, 10.5 * k, tint, { weight: 700, align: 'center' });
-  // the description takes the room it has: its size steps down until its lines fit the box
   const words = cardText(inst);
   let size = 15 * k;
   let lines = [];

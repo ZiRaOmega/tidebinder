@@ -57,7 +57,6 @@ export function generateMap(rng) {
     else if (room.col === MAP.bossCol) room.type = 'boss';
     else room.type = rollType(rng, room.col);
   }
-  // Every map offers a shop and a second rest or treasure along the way, so a run can always refit.
   for (const wanted of ['shop', 'rest']) {
     if (nodes.some((room) => room.type === wanted && room.col > 1 && room.col < MAP.restCol)) continue;
     const candidates = nodes.filter((room) => room.type === 'battle' && room.col >= 3 && room.col <= 5);
@@ -67,7 +66,6 @@ export function generateMap(rng) {
   return { nodes };
 }
 
-/** Which stretch of the act a room lies in: the first rooms, the middle, the last before the rest. */
 export function tierFor(node) {
   if (node.type === 'elite') return 'elite';
   if (node.type === 'boss') return 'boss';
