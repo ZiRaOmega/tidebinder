@@ -13,7 +13,7 @@ export const ENEMIES = {
     sequence: [0, 0, 1, 0, 2, 0],
   },
   mireWisp: {
-    name: 'Mire Wisp', art: 'wisp', size: 120, hp: [17, 20],
+    name: 'Mire Wisp', art: 'wisp', size: 134, hp: [17, 20],
     moves: [
       { label: 'Zap', parts: [{ kind: 'attack', n: 5 }, { kind: 'debuff', status: 'weak', n: 1 }] },
       { label: 'Fade', parts: [{ kind: 'block', n: 7 }] },
@@ -31,7 +31,7 @@ export const ENEMIES = {
     sequence: [2, 0, 1, 0, 0, 1],
   },
   saltHarpy: {
-    name: 'Salt Harpy', art: 'harpy', size: 135, hp: [20, 24],
+    name: 'Salt Harpy', art: 'harpy', size: 148, hp: [20, 24],
     moves: [
       { label: 'Dart', parts: [{ kind: 'multi', n: 4, times: 2 }] },
       { label: 'Screech', parts: [{ kind: 'debuff', status: 'weak', n: 2 }] },
@@ -56,7 +56,7 @@ export const ENEMIES = {
     sequence: [1, 0, 0, 1, 0],
   },
   lockjawSnapper: {
-    name: 'Lockjaw Snapper', art: 'snapper', size: 160, hp: [30, 34],
+    name: 'Lockjaw Snapper', art: 'snapper', size: 168, hp: [30, 34],
     moves: [
       { label: 'Snap', parts: [{ kind: 'multi', n: 6, times: 2 }] },
       { label: 'Shell Up', parts: [{ kind: 'block', n: 12 }] },

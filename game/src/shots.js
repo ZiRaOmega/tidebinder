@@ -25,7 +25,11 @@ function dressRun(run) {
   run.gold = 87;
   run.hp = 61;
   run.relics.push('heartCoral', 'sharkTooth', 'urchinCrown', 'leechStone');
-  run.deck.push(makeCard('pistolSnap', true), makeCard('riptide'), makeCard('tidalPool', true), makeCard('sirenSong'), makeCard('ghostHarpoon'), makeCard('abyssGaze'), makeCard('coralSpear', true));
+  run.deck.push(
+    makeCard('pistolSnap', true), makeCard('riptide', true), makeCard('tidalPool', true),
+    makeCard('sirenSong'), makeCard('ghostHarpoon'), makeCard('abyssGaze'),
+    makeCard('abyssGaze', true), makeCard('coralSpear', true),
+  );
   for (const card of run.deck) if (card.id === 'brineSlash' || card.id === 'reefWard' || card.id === 'undertow') card.up = true;
   run.stats.battles = 3;
   run.stats.turns = 27;
@@ -40,17 +44,19 @@ function openBattle(run, seed) {
   run.map.nodes[run.current].type = 'battle';
   // the creatures show the blows they are about to land, which is the scene worth a screenshot
   for (const enemy of combat.enemies) enemy.moveIndex = 0;
-  combat.draw.push(...combat.hand.splice(0));
-  combat.hand.push(
-    makeCard('tidalPool', true),
-    makeCard('abyssGaze'),
-    makeCard('coralSpear', true),
-    makeCard('riptide', true),
-    makeCard('reefWard', true),
-    makeCard('pistolSnap', true),
-    makeCard('sirenSong'),
-    makeCard('eelJab', true),
-  );
+  // the hand the scene shows is drawn from the run's own deck, so the piles still add up to it
+  const staged = [
+    ['tidalPool', true], ['abyssGaze', false], ['coralSpear', true], ['reefWard', true],
+    ['riptide', true], ['pistolSnap', true], ['abyssGaze', true], ['sirenSong', false],
+  ];
+  const everywhere = [...combat.hand, ...combat.draw];
+  const hand = [];
+  for (const [id, up] of staged) {
+    const card = everywhere.find((entry) => entry.id === id && Boolean(entry.up) === up && !hand.includes(entry));
+    if (card) hand.push(card);
+  }
+  combat.hand = hand;
+  combat.draw = everywhere.filter((card) => !hand.includes(card));
   const events = [...playCard(combat, run, 0), ...playCard(combat, run, 0, 0), ...playCard(combat, run, 0, 0)];
   for (const enemy of combat.enemies) if (enemy.index === 0) enemy.statuses.poison = 3;
   return events;

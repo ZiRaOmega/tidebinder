@@ -539,6 +539,37 @@ function tidebinder(ctx, s, t) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+  // the hem, scalloped where the cloak meets the water
+  ctx.fillStyle = '#17607f';
+  ctx.beginPath();
+  for (let scallop = -2; scallop <= 2; scallop += 1) {
+    ctx.arc(scallop * s * 0.105, -s * 0.02, s * 0.055, Math.PI, 0, true);
+  }
+  ctx.fill();
+  ctx.stroke();
+  // a belt, and the pearl that keeps the tide bound
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = s * 0.035;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.22, -s * 0.3);
+  ctx.lineTo(s * 0.22, -s * 0.3);
+  ctx.stroke();
+  ctx.fillStyle = '#dffbff';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.3, s * 0.035, 0, Math.PI * 2);
+  ctx.fill();
+  // an arm to the staff, and one holding the cloak
+  ctx.strokeStyle = '#2b9cbd';
+  ctx.lineWidth = s * 0.06;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.14, -s * 0.52);
+  ctx.quadraticCurveTo(s * 0.3, -s * 0.44, s * 0.36, -s * 0.28);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.14, -s * 0.5);
+  ctx.quadraticCurveTo(-s * 0.26, -s * 0.36, -s * 0.24, -s * 0.2);
+  ctx.stroke();
+  // the hood, and the shadow it casts on the face
   ctx.fillStyle = '#1c6a8c';
   ctx.beginPath();
   ctx.ellipse(0, -s * 0.78, s * 0.2, s * 0.19, 0, 0, Math.PI * 2);
@@ -548,6 +579,22 @@ function tidebinder(ctx, s, t) {
   ctx.beginPath();
   ctx.ellipse(-s * 0.03, -s * 0.77, s * 0.14, s * 0.12, 0, 0, Math.PI * 2);
   ctx.fill();
+  // the hood's rim, bright against the dark inside
+  ctx.strokeStyle = '#5fd8f2';
+  ctx.lineWidth = s * 0.022;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.03, -s * 0.78, s * 0.17, s * 0.15, 0, Math.PI * 0.05, Math.PI * 0.95);
+  ctx.stroke();
+  // a shoulder cape over the cloak
+  ctx.fillStyle = '#1f7fa0';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.3, -s * 0.62);
+  ctx.quadraticCurveTo(0, -s * 0.5, s * 0.3, -s * 0.62);
+  ctx.quadraticCurveTo(s * 0.2, -s * 0.44, 0, -s * 0.44);
+  ctx.quadraticCurveTo(-s * 0.2, -s * 0.44, -s * 0.3, -s * 0.62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
   ctx.fillStyle = '#d6fbff';
   for (const side of [-1, 1]) {
     ctx.beginPath();
@@ -617,7 +664,18 @@ const ring = (ctx, x, y, r, from, to) => { ctx.beginPath(); ctx.arc(x, y, r, fro
 const line = (ctx, points) => { trace(ctx, points); ctx.stroke(); };
 
 const ICONS = {
-  slash: (c) => { c.lineWidth = 0.15; line(c, [[-0.4, -0.4], [0.4, 0.4]]); c.lineWidth = 0.1; line(c, [[0.4, -0.4], [-0.4, 0.4]]); },
+  slash: (c, k) => {
+    // one blade, its guard and the arc it cuts: an attack, not a cross
+    poly(c, [[-0.1, -0.46], [0.02, -0.34], [0.22, 0.16], [0.04, 0.3]], k);
+    c.lineWidth = 0.09;
+    line(c, [[-0.16, 0.16], [0.24, 0.02]]);
+    c.lineWidth = 0.1;
+    line(c, [[-0.02, 0.3], [-0.16, 0.44]]);
+    c.lineWidth = 0.06;
+    c.beginPath();
+    c.arc(0, 0.02, 0.44, -Math.PI * 0.15, Math.PI * 0.55);
+    c.stroke();
+  },
   shield: (c, k, o) => { poly(c, [[-0.36, -0.4], [0.36, -0.4], [0.36, 0.04], [0, 0.44], [-0.36, 0.04]], k, o, 0.05); c.lineWidth = 0.06; line(c, [[0, -0.32], [0, 0.32]]); },
   wave: (c) => { c.beginPath(); c.moveTo(-0.44, 0.06); c.bezierCurveTo(-0.26, -0.32, -0.1, -0.32, 0, 0.06); c.bezierCurveTo(0.1, 0.34, 0.3, 0.34, 0.44, 0); c.stroke(); },
   tide: (c) => {
@@ -811,6 +869,33 @@ const FRAME = {
   status: ['#2c333c', '#15181d'],
 };
 
+/** `str` split into lines at most `maxWidth` wide, in the context's current font. */
+function wrapCached(ctx, str, maxWidth) {
+  const space = ctx.measureText(' ').width;
+  const lines = [[]];
+  for (const word of str.split(' ')) {
+    const width = ctx.measureText(word).width;
+    const current = lines[lines.length - 1];
+    if (current.length && current.reduce((sum, entry) => sum + entry.width, 0) + space * current.length + width > maxWidth) lines.push([]);
+    lines[lines.length - 1].push({ word, width });
+  }
+  return lines.map((words) => ({ words, space }));
+}
+
+/** Pre-wrapped lines drawn centred, numbers and keywords in their own colours. */
+function richTextLines(ctx, lines, cx, top, lineHeight, colors) {
+  lines.forEach((line, index) => {
+    const total = line.words.reduce((sum, entry) => sum + entry.width, 0) + line.space * (line.words.length - 1);
+    let x = cx - total / 2;
+    ctx.textAlign = 'left';
+    for (const entry of line.words) {
+      ctx.fillStyle = /^\d+$/.test(entry.word) ? colors.number : KEYWORDS[entry.word] ? colors.word : '#e9f3fa';
+      ctx.fillText(entry.word, x, top + index * lineHeight);
+      x += entry.width + line.space;
+    }
+  });
+}
+
 function text(ctx, str, x, y, size, color, { weight = 700, align = 'left', baseline = 'alphabetic', maxWidth, family = FONT.ui } = {}) {
   ctx.font = `${weight} ${size}px ${family}`;
   ctx.fillStyle = color;
@@ -909,7 +994,16 @@ export function drawCardFace(ctx, inst, x, y, w, h, state = {}) {
   drawIcon(ctx, def.icon, w / 2, top + artHeight / 2, 46 * k, tint);
 
   text(ctx, `${def.type.toUpperCase()}${def.exhaust ? ' · EXHAUST' : ''}`, w / 2, 150 * k, 10.5 * k, tint, { weight: 700, align: 'center' });
-  richText(ctx, cardText(inst), w / 2, 167 * k, w - 28 * k, 15 * k, 20 * k, { number: PALETTE.gold, word: tint });
+  // the description takes the room it has: its size steps down until its lines fit the box
+  const words = cardText(inst);
+  let size = 15 * k;
+  let lines = [];
+  for (; size >= 10.5 * k; size -= 0.5 * k) {
+    ctx.font = `600 ${size}px ${FONT.ui}`;
+    lines = wrapCached(ctx, words, w - 28 * k);
+    if (lines.length * (size * 1.3) <= h - 170 * k) break;
+  }
+  richTextLines(ctx, lines, w / 2, 167 * k, size * 1.3, { number: PALETTE.gold, word: tint });
 
   if (!playable) {
     ctx.beginPath();

@@ -109,7 +109,7 @@ export const CARDS = {
   ghostHarpoon: {
     name: 'Ghost Harpoon', type: 'attack', rarity: 'uncommon', cost: 2, target: true, icon: 'harpoon', exhaust: true,
     values: { dmg: 14 }, up: { dmg: 18 },
-    text: (v) => `Deal ${v.dmg} damage. Exhaust.`,
+    text: (v) => `Deal ${v.dmg} damage.`,
     act: (c, t, v) => c.deal(t, v.dmg),
   },
   leechBite: {
@@ -121,7 +121,7 @@ export const CARDS = {
   depthCharge: {
     name: 'Depth Charge', type: 'attack', rarity: 'uncommon', cost: 2, target: true, icon: 'bomb',
     values: { per: 6 }, up: { per: 8 },
-    text: (v) => `Deal ${v.per} damage for each card played this turn (this one included).`,
+    text: (v) => `Deal ${v.per} damage per card played this turn.`,
     act: (c, t, v) => c.deal(t, v.per * c.played()),
   },
   rushingTide: {
@@ -133,7 +133,7 @@ export const CARDS = {
   tidalReckoning: {
     name: 'Tidal Reckoning', type: 'attack', rarity: 'uncommon', cost: 1, target: true, icon: 'whirl',
     values: { bonus: 0 }, up: { bonus: 8 },
-    text: (v) => `Deal damage equal to your Block${v.bonus ? ` plus ${v.bonus}` : ''}.`,
+    text: (v) => `Deal damage equal to your Block${v.bonus ? ` + ${v.bonus}` : ''}.`,
     act: (c, t, v) => c.deal(t, c.currentBlock() + v.bonus),
   },
   urchinGuard: {
@@ -145,25 +145,25 @@ export const CARDS = {
   moonwater: {
     name: 'Moonwater Flask', type: 'skill', rarity: 'uncommon', cost: 0, icon: 'pearl', exhaust: true,
     values: { heal: 5 }, up: { heal: 8 },
-    text: (v) => `Heal ${v.heal} HP. Exhaust.`,
+    text: (v) => `Heal ${v.heal} HP.`,
     act: (c, t, v) => c.heal(v.heal),
   },
   cleansing: {
     name: 'Cleansing Current', type: 'skill', rarity: 'uncommon', cost: 1, icon: 'tide',
     values: { blk: 0 }, up: { blk: 6 },
-    text: (v) => `Remove all of your debuffs.${v.blk ? ` Gain ${v.blk} Block.` : ''}`,
+    text: (v) => `Remove your debuffs.${v.blk ? ` Gain ${v.blk} Block.` : ''}`,
     act: (c, t, v) => { c.removeDebuffs(); if (v.blk) c.block(v.blk); },
   },
   bubbleVeil: {
     name: 'Bubble Veil', type: 'skill', rarity: 'uncommon', cost: 1, icon: 'veil',
     values: { blk: 6 }, up: { blk: 9 },
-    text: (v) => `Gain ${v.blk} Block. Next turn, gain ${v.blk} Block.`,
+    text: (v) => `Gain ${v.blk} Block. Next turn: ${v.blk} Block.`,
     act: (c, t, v) => { c.block(v.blk); c.power('nextBlock', v.blk); },
   },
   sirenSong: {
     name: 'Siren Song', type: 'power', rarity: 'uncommon', cost: 2, icon: 'note',
     values: { weak: 1 }, up: { weak: 2 },
-    text: (v) => `At the start of each turn, apply ${v.weak} Weak to ALL enemies.`,
+    text: (v) => `Each turn: apply ${v.weak} Weak to ALL enemies.`,
     act: (c, t, v) => c.power('weakAll', v.weak),
   },
   pearlInsight: {
@@ -189,13 +189,13 @@ export const CARDS = {
   heartOfTide: {
     name: 'Heart of the Tide', type: 'power', rarity: 'rare', cost: 3, icon: 'heart',
     values: { n: 1 }, up: { cost: 2 },
-    text: (v) => `Gain ${v.n} Energy at the start of each turn.`,
+    text: (v) => `Each turn: gain ${v.n} Energy.`,
     act: (c, t, v) => c.power('energy', v.n),
   },
   wrathDeep: {
     name: 'Wrath of the Deep', type: 'power', rarity: 'rare', cost: 2, icon: 'strong',
     values: { n: 2 }, up: { n: 3 },
-    text: (v) => `Gain ${v.n} Strength at the start of each turn.`,
+    text: (v) => `Each turn: gain ${v.n} Strength.`,
     act: (c, t, v) => c.power('strength', v.n),
   },
   barnacleCoat: {

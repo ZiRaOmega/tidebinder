@@ -34,7 +34,7 @@ export const ENEMY_SLOTS = {
 };
 
 /** Hand layout, in playfield pixels. */
-export const HAND = { cardW: 176, cardH: 248, bottom: 12, gap: 152, max: 10, centerX: 640, left: 188, right: 1096 };
+export const HAND = { cardW: 176, cardH: 248, bottom: 12, gap: 176, max: 10, centerX: 640, left: 188, right: 1096 };
 
 export const SAVE_KEY = 'tidebinder.run.v1';
 

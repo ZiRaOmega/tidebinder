@@ -230,7 +230,7 @@ function drawEffects(ctx, app, combat) {
       ctx.strokeStyle = '#04121d';
       ctx.lineJoin = 'round';
       const y = at.y - at.size * 0.62 - progress * 54;
-      const x = at.x + (effect.side === 'player' ? 74 : 0);
+      const x = at.x + (effect.side === 'player' ? -98 : 0);
       ctx.strokeText(effect.text, x, y);
       ctx.fillStyle = effect.color;
       ctx.fillText(effect.text, x, y);
@@ -459,7 +459,7 @@ function drawHealth(ctx, unit, x, y, w, tall) {
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
   ctx.stroke();
   label(ctx, `${unit.hp} / ${unit.maxHp}`, x + w / 2, y + h / 2 + 1, tall ? 15 : 13.5, '#ffffff', { align: 'center', baseline: 'middle', weight: 800 });
-  if (unit.block > 0) badge(ctx, 'shield', PALETTE.block, String(unit.block), x - 2, y + h / 2, tall ? 27 : 22);
+  if (unit.block > 0) badge(ctx, 'shield', PALETTE.block, String(unit.block), x + w + 16, y + h / 2, tall ? 26 : 21);
 }
 
 /** The statuses on a fighter, as a row of chips: an emblem and a figure for each. `words` spells them out where there is room. */
@@ -634,6 +634,12 @@ function drawCombat(ctx, app) {
   drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: player.block }, PLAYER_POS.x - 95, PLAYER_POS.y + 16, 190, true);
   drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 42, true);
   drawPowers(ctx, combat, PLAYER_POS.x, PLAYER_POS.y + 74);
+
+  const shade = ctx.createLinearGradient(0, 430, 0, VIEW.height);
+  shade.addColorStop(0, 'rgba(3, 12, 20, 0)');
+  shade.addColorStop(1, 'rgba(3, 12, 20, 0.6)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 430, VIEW.width, VIEW.height - 430);
 
   drawHand(ctx, app);
   drawEnergy(ctx, app);
@@ -813,8 +819,8 @@ function drawOver(ctx, app) {
   });
   label(ctx, `Your final deck  ·  ${run.deck.length} cards`, 640, 254, 18, PALETTE.ink, { align: 'center', weight: 700 });
   cardGrid(ctx, app, run.deck.slice().sort(byType).slice(0, 20), { top: 270, perRow: 10, w: 112, h: 158, gap: 12 });
-  if (run.deck.length > 20) label(ctx, `and ${run.deck.length - 20} more`, 640, 606, 14, PALETTE.dim, { align: 'center', weight: 600 });
-  button(ctx, app, 'newRun', 556, 640, 168, 46, 'New Run', { size: 19 });
+  if (run.deck.length > 20) label(ctx, `and ${run.deck.length - 20} more`, 640, 612, 14, PALETTE.dim, { align: 'center', weight: 600 });
+  button(ctx, app, 'newRun', 556, 648, 168, 44, 'New Run', { size: 19 });
 }
 
 function drawOverlay(ctx, app) {
@@ -897,11 +903,16 @@ export function createRenderer(canvas) {
     ctx.clip();
     const run = app.run;
     const chart = app.screen === 'title' || !run || run.screen === 'map' || run.screen === 'over';
+    const vignette = ctx.createRadialGradient(640, 360, 260, 640, 360, 780);
+    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vignette.addColorStop(1, 'rgba(0, 4, 10, 0.55)');
     const shake = shaking(app);
     if (shake) ctx.translate(Math.sin(app.clock * 95) * shake, Math.cos(app.clock * 83) * shake * 0.6);
     drawSea(ctx, VIEW.width, VIEW.height, app.clock, !chart);
     if (app.screen === 'title' || !run) drawTitle(ctx, app);
     else drawRun(ctx, app);
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     ctx.restore();
   }
 
