@@ -462,7 +462,7 @@ function drawHealth(ctx, unit, x, y, w, tall) {
 function drawStatuses(ctx, unit, cx, y, words = false) {
   const active = Object.keys(STATUS_INFO).filter((key) => unit.statuses[key] > 0);
   if (!active.length) return;
-  ctx.font = '800 13px "Lato", "Segoe UI", system-ui, sans-serif';
+  ctx.font = `800 ${words ? 13.5 : 13}px ${FONT.ui}`;
   const chips = active.map((key) => {
     const info = STATUS_INFO[key];
     const color = info.good ? PALETTE.buff : key === 'poison' ? PALETTE.poison : PALETTE.debuff;
