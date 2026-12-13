@@ -849,13 +849,13 @@ function drawOver(ctx, app) {
   label(ctx, won ? 'The Drowned Leviathan sinks, and the Shoals fall still.' : `The Shoals keep you, ${run.stats.rooms} rooms into the descent.`, 640, 140, 19, PALETTE.ink, { align: 'center', weight: 600 });
   const stats = [['Rooms', run.stats.rooms], ['Battles', run.stats.battles], ['Turns', run.stats.turns], ['Gold won', run.stats.goldEarned], ['Cards played', run.stats.cardsPlayed]];
   stats.forEach(([name, value], index) => {
-    const x = 640 + (index - (stats.length - 1) / 2) * 190;
-    label(ctx, String(value), x, 186, 28, PALETTE.ink, { align: 'center', weight: 800 });
-    label(ctx, name, x, 208, 14, PALETTE.dim, { align: 'center', weight: 600 });
+    const x = 640 + (index - (stats.length - 1) / 2) * 200;
+    label(ctx, String(value), x, 192, 40, PALETTE.ink, { align: 'center', weight: 800 });
+    label(ctx, name, x, 220, 18, PALETTE.dim, { align: 'center', weight: 700 });
   });
-  label(ctx, `Your final deck  ·  ${run.deck.length} cards`, 640, 232, 18, PALETTE.ink, { align: 'center', weight: 700 });
-  cardGrid(ctx, app, showcase(run.deck, 12), { top: 244, perRow: 6, w: 140, h: 190, gap: 14 });
-  if (run.deck.length > 12) label(ctx, `and ${run.deck.length - 12} more cards in the deck`, 470, 668, 15, PALETTE.dim, { align: 'center', weight: 600 });
+  label(ctx, `Your final deck  ·  ${run.deck.length} cards`, 640, 250, 21, PALETTE.ink, { align: 'center', weight: 700 });
+  cardGrid(ctx, app, showcase(run.deck, 12), { top: 262, perRow: 6, w: 140, h: 186, gap: 14 });
+  if (run.deck.length > 12) label(ctx, `and ${run.deck.length - 12} more cards in the deck`, 470, 668, 16, PALETTE.dim, { align: 'center', weight: 600 });
   button(ctx, app, 'newRun', 790, 642, 180, 46, 'New Run', { size: 19 });
 }
 
