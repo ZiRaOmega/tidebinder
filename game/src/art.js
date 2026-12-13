@@ -862,14 +862,14 @@ export function drawSea(ctx, width, height, clock, ledge) {
   }
   if (!ledge) return;
 
-  const rock = ctx.createLinearGradient(0, 386, 0, 452);
+  const rock = ctx.createLinearGradient(0, 344, 0, 452);
   rock.addColorStop(0, '#16506b');
   rock.addColorStop(0.35, '#0d3249');
   rock.addColorStop(1, '#061622');
   ctx.fillStyle = rock;
   ctx.beginPath();
-  ctx.moveTo(0, 404);
-  ctx.bezierCurveTo(300, 386, 900, 392, width, 400);
+  ctx.moveTo(0, 360);
+  ctx.bezierCurveTo(300, 340, 900, 346, width, 356);
   ctx.lineTo(width, 452);
   ctx.lineTo(0, 452);
   ctx.closePath();
@@ -877,19 +877,19 @@ export function drawSea(ctx, width, height, clock, ledge) {
   ctx.strokeStyle = 'rgba(150, 230, 255, 0.35)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(0, 404);
-  ctx.bezierCurveTo(300, 386, 900, 392, width, 400);
+  ctx.moveTo(0, 360);
+  ctx.bezierCurveTo(300, 340, 900, 346, width, 356);
   ctx.stroke();
   ctx.strokeStyle = 'rgba(120, 190, 220, 0.18)';
   ctx.lineWidth = 14;
   ctx.beginPath();
-  ctx.moveTo(1090, 404);
-  ctx.lineTo(1010, 210);
+  ctx.moveTo(1090, 360);
+  ctx.lineTo(1010, 170);
   ctx.stroke();
   ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.moveTo(1042, 300);
-  ctx.lineTo(1130, 262);
+  ctx.moveTo(1042, 258);
+  ctx.lineTo(1130, 220);
   ctx.stroke();
   ctx.lineCap = 'round';
   for (let stalk = 0; stalk < 6; stalk += 1) {
@@ -899,8 +899,8 @@ export function drawSea(ctx, width, height, clock, ledge) {
     ctx.strokeStyle = stalk % 2 ? 'rgba(46, 160, 128, 0.55)' : 'rgba(38, 132, 118, 0.5)';
     ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.moveTo(x, 410);
-    ctx.quadraticCurveTo(x + sway * 0.3, 410 - tall * 0.5, x + sway, 410 - tall);
+    ctx.moveTo(x, 366);
+    ctx.quadraticCurveTo(x + sway * 0.3, 366 - tall * 0.5, x + sway, 366 - tall);
     ctx.stroke();
   }
 }

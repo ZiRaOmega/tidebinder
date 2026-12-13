@@ -485,11 +485,12 @@ function drawStatuses(ctx, unit, cx, y, words = false) {
   }
 }
 
-function drawPowers(ctx, combat, cx, y) {
+function drawPowers(ctx, combat, x0, y, left = false) {
   const powers = Object.keys(combat.player.powers).filter((key) => POWER_LOOK[key] && combat.player.powers[key] > 0);
   if (!powers.length) return;
-  const chipW = 92;
-  let x = cx - (powers.length * chipW + (powers.length - 1) * 6) / 2;
+  const chipW = 96;
+  let x = x0;
+  if (left) label(ctx, 'IN PLAY', x0, y - 8, 10.5, PALETTE.power, { weight: 800 });
   for (const key of powers) {
     ctx.beginPath();
     ctx.roundRect(x, y, chipW, 24, 12);
@@ -642,8 +643,9 @@ function drawCombat(ctx, app) {
     drawCreature(ctx, def.art, x, y, size, now + enemy.index * 1.7, flashOf(app, enemy.index), false);
     if (size >= 280) drawBigBanner(ctx, app, combat, enemy, size < 300);
     else {
-      drawHealth(ctx, enemy, x - 85, y + 16, 170, false);
-      drawStatuses(ctx, enemy, x, y + 38);
+      drawHealth(ctx, enemy, x - 86, y + 14, 172, false);
+      label(ctx, enemy.name, x, y + 47, 13, 'rgba(214, 226, 238, 0.92)', { align: 'center', weight: 700 });
+      drawStatuses(ctx, enemy, x, y + 66);
     }
     hit(`enemy:${enemy.index}`, x - size * 0.52, y - size * 1.1, size * 1.04, size * 1.16);
   }
@@ -654,10 +656,10 @@ function drawCombat(ctx, app) {
   ctx.ellipse(PLAYER_POS.x, PLAYER_POS.y + 4, 112, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   drawCreature(ctx, 'tidebinder', PLAYER_POS.x, PLAYER_POS.y, 240, now, flashOf(app, -1), true);
-  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: 0 }, PLAYER_POS.x - 110, PLAYER_POS.y + 16, 220, true);
-  if (player.block > 0) badge(ctx, 'shield', PALETTE.block, String(player.block), PLAYER_POS.x - 136, PLAYER_POS.y + 25, 26);
-  drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 38, true);
-  drawPowers(ctx, combat, PLAYER_POS.x, PLAYER_POS.y + 66);
+  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: 0 }, PLAYER_POS.x - 110, PLAYER_POS.y + 14, 220, true);
+  if (player.block > 0) badge(ctx, 'shield', PALETTE.block, String(player.block), PLAYER_POS.x + 126, PLAYER_POS.y + 23, 24);
+  drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 40, true);
+  drawPowers(ctx, combat, 24, 128, true);
 
   const shade = ctx.createLinearGradient(0, 410, 0, VIEW.height);
   shade.addColorStop(0, 'rgba(3, 12, 20, 0)');
