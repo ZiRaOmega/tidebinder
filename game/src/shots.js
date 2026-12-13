@@ -75,7 +75,8 @@ export function stageShot(app, name, seed) {
   if (name === 'cover') {
     walkTo(run, 4);
     announce(app, openBattle(run, seed), run.room.combat);
-    app.fx = app.fx.filter((effect) => effect.kind !== 'shake' && !(effect.kind === 'text' && effect.text.startsWith('Vulnerable')));
+    // the frame shows the last blow landing, not the rings of the plays before it
+    app.fx = app.fx.filter((effect) => !['shake', 'cast', 'ring'].includes(effect.kind) && !(effect.kind === 'text' && effect.text.startsWith('Vulnerable')));
     const last = app.fx.reduce((latest, effect) => Math.max(latest, effect.at), 0);
     app.frozen = last + 0.1;
   } else if (name === 'deck') {

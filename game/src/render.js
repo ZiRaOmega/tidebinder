@@ -230,7 +230,7 @@ function drawEffects(ctx, app, combat) {
       ctx.strokeStyle = '#04121d';
       ctx.lineJoin = 'round';
       const y = at.y - at.size * 0.62 - progress * 54;
-      const x = at.x + (effect.side === 'player' ? -98 : 0);
+      const x = at.x + (effect.side === 'player' ? -146 : 0);
       ctx.strokeText(effect.text, x, y);
       ctx.fillStyle = effect.color;
       ctx.fillText(effect.text, x, y);
@@ -708,7 +708,7 @@ function drawMap(ctx, app) {
     ctx.stroke();
     drawIcon(ctx, info.icon, room.x, room.y - 8, 19, done ? '#7c8893' : '#06121f');
     if (here) drawCreature(ctx, 'tidebinder', room.x + 20, room.y + 8, 56, now, 0, true);
-    if (isOpen || here) label(ctx, info.label, room.x, room.y + 34, 12.5, isOpen ? '#eafcff' : PALETTE.dim, { align: 'center', weight: 800 });
+    if (isOpen || here || room.type === 'boss') label(ctx, info.label, room.x, room.y + 34, 12.5, isOpen ? '#eafcff' : PALETTE.dim, { align: 'center', weight: 800 });
     if (isOpen) hit(`map:${room.id}`, room.x - 28, room.y - 36, 56, 58);
   }
 

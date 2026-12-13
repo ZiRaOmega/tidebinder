@@ -572,19 +572,14 @@ function tidebinder(ctx, s, t) {
   // the hood, and the shadow it casts on the face
   ctx.fillStyle = '#1c6a8c';
   ctx.beginPath();
-  ctx.ellipse(0, -s * 0.78, s * 0.2, s * 0.19, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -s * 0.8, s * 0.185, s * 0.175, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#071d2b';
   ctx.beginPath();
-  ctx.ellipse(-s * 0.03, -s * 0.77, s * 0.14, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -s * 0.79, s * 0.125, s * 0.105, 0, 0, Math.PI * 2);
   ctx.fill();
-  // the hood's rim, bright against the dark inside
-  ctx.strokeStyle = '#5fd8f2';
-  ctx.lineWidth = s * 0.022;
-  ctx.beginPath();
-  ctx.ellipse(-s * 0.03, -s * 0.78, s * 0.17, s * 0.15, 0, Math.PI * 0.05, Math.PI * 0.95);
-  ctx.stroke();
+
   // a shoulder cape over the cloak
   ctx.fillStyle = '#1f7fa0';
   ctx.beginPath();
@@ -598,7 +593,7 @@ function tidebinder(ctx, s, t) {
   ctx.fillStyle = '#d6fbff';
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.ellipse(-s * 0.05 + side * s * 0.05, -s * 0.77, s * 0.022, s * 0.035, 0, 0, Math.PI * 2);
+    ctx.ellipse(side * s * 0.045, -s * 0.79, s * 0.02, s * 0.03, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.strokeStyle = '#6b4a2b';
