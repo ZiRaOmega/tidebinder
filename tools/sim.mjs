@@ -1,9 +1,9 @@
 // A headless player and the self-test: whole runs played with no drawing.
-import { SHOP } from './config.js';
-import { CARDS, cardCost } from './cards.js';
-import { playCard, endTurn, currentMove } from './combat.js';
-import { createRandom } from './random.js';
-import { createRun, reachable, enterNode, settleCombat, takeReward, restAction, eventChoose, shopBuy, treasureTake, pickCard, leaveRoom } from './run.js';
+import { SHOP } from '../game/src/config.js';
+import { CARDS, cardCost } from '../game/src/cards.js';
+import { playCard, endTurn, currentMove } from '../game/src/combat.js';
+import { createRandom } from '../game/src/random.js';
+import { createRun, reachable, enterNode, settleCombat, takeReward, restAction, eventChoose, shopBuy, treasureTake, pickCard, leaveRoom } from '../game/src/run.js';
 
 /** The damage a creature's move would do to the Tidebinder right now. */
 function blow(enemy, combat, base) {
@@ -166,6 +166,6 @@ export function runSelfTest(count = 24) {
   return { ...tally, meanRooms: +(rooms / count).toFixed(1), meanTurns: +(turns / count).toFixed(1) };
 }
 
-if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('sim.js')) {
+if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('sim.mjs')) {
   console.log(JSON.stringify(runSelfTest(Number(process.argv[2]) || 24), null, 1));
 }

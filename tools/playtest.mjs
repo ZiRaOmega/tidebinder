@@ -52,6 +52,7 @@ async function devtoolsUrl() {
 }
 
 const report = { clicks: 0, rooms: 0, battles: 0, rewards: 0, reached: [], errors: [] };
+const seen = { rest: 0, upgraded: 0, shopped: 0, deckOpened: false };
 try {
   const socket = new WebSocket(await devtoolsUrl());
   await new Promise((done, fail) => {
@@ -75,6 +76,7 @@ try {
         runScreen: window.__app.run ? window.__app.run.screen : null,
         over: window.__app.run ? window.__app.run.over : null,
         selected: window.__app.selected,
+        overlay: window.__app.run ? window.__app.run.overlay : null,
         combatOver: window.__app.run && window.__app.run.room && window.__app.run.room.combat ? window.__app.run.room.combat.over : null,
         log: window.__app.log.slice(-3),
         energy: window.__app.run && window.__app.run.room && window.__app.run.room.combat ? window.__app.run.room.combat.energy : null,
@@ -109,11 +111,15 @@ try {
   };
 
   await click('start');
-  for (let step = 0; step < 600; step += 1) {
+  for (let step = 0; step < 3000; step += 1) {
     const now = await state();
     if (now.over) {
       report.reached.push(`run ended: ${now.over}`);
-      break;
+      if (seen.rest && seen.shopped) break;
+      await click('newRun');
+      report.runs = (report.runs ?? 0) + 1;
+      if ((report.runs ?? 0) > 6) break;
+      continue;
     }
     if (now.combatOver) {
       await sleep(250);
@@ -121,11 +127,18 @@ try {
     }
     const ids = await hitIds();
     if (now.runScreen === 'map') {
+      if (!seen.deckOpened && ids.includes('deck')) {
+        await click('deck');
+        const opened = await state();
+        if (!opened.overlay) throw new Error('the deck button opens no deck');
+        seen.deckOpened = true;
+        await click('close');
+      }
       const room = ids.find((id) => id.startsWith('map:'));
       if (!room) throw new Error('the map offers no room to click');
       await click(room);
       report.rooms += 1;
-      if (report.rooms >= ROOMS) {
+      if (report.rooms >= ROOMS && seen.rest && seen.shopped) {
         report.reached.push(`stopped after ${report.rooms} rooms`);
         break;
       }
@@ -154,24 +167,40 @@ try {
     } else if (now.runScreen === 'event') {
       await click(ids.find((id) => id.startsWith('event:')));
     } else if (now.runScreen === 'rest') {
-      await click(ids.includes('rest:leave') ? 'rest:leave' : 'rest:heal');
+      if (ids.includes('rest:upgrade')) await click('rest:upgrade');
+      else await click(ids.includes('rest:heal') ? 'rest:heal' : 'rest:leave');
+      seen.rest += 1;
+      const after = await state();
+      if (after.overlay) {
+        const pick = (await hitIds()).find((id) => id.startsWith('pick:'));
+        if (!pick) throw new Error('the upgrade picker offers no card to bind');
+        await click(pick);
+        seen.upgraded += 1;
+      }
     } else if (now.runScreen === 'shop') {
+      const card = ids.find((id) => id.startsWith('shopcard:'));
+      if (card) {
+        await click(card);
+        seen.shopped += 1;
+      }
       await click('leave');
     } else if (now.runScreen === 'treasure') {
       await click(ids.find((id) => id.startsWith('treasure:')));
     } else {
       throw new Error(`unknown screen ${now.runScreen}`);
     }
-    if (report.clicks > 500) throw new Error('the playtest clicked too many times without finishing');
+    if (report.clicks > 2500) throw new Error('the playtest clicked too many times without finishing');
   }
   const final = await state();
   report.reached.push(`last screen: ${final.runScreen}`, `page errors: ${final.errors.length}`);
   if (final.errors.length) report.errors.push(...final.errors);
   socket.close();
+  report.seen = seen;
   console.log(JSON.stringify(report, null, 1));
   process.exitCode = final.errors.length ? 1 : 0;
 } catch (error) {
   report.errors.push(error.message);
+  report.seen = seen;
   console.log(JSON.stringify(report, null, 1));
   process.exitCode = 1;
 } finally {

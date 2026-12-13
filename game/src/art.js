@@ -83,52 +83,57 @@ function razer(ctx, s, t) {
 
 function wisp(ctx, s, t) {
   const cy = -s * 0.62 + Math.sin(t * 2.4) * s * 0.05;
-  const halo = ctx.createRadialGradient(0, cy, s * 0.12, 0, cy, s * 0.62);
-  halo.addColorStop(0, 'rgba(170, 255, 235, 0.5)');
-  halo.addColorStop(0.55, 'rgba(90, 230, 210, 0.18)');
-  halo.addColorStop(1, 'rgba(90, 230, 210, 0)');
+  // a drowned glow: cold, deep, and lit from within
+  const halo = ctx.createRadialGradient(0, cy, s * 0.1, 0, cy, s * 0.66);
+  halo.addColorStop(0, 'rgba(120, 255, 235, 0.55)');
+  halo.addColorStop(0.45, 'rgba(40, 180, 190, 0.3)');
+  halo.addColorStop(1, 'rgba(20, 90, 130, 0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(0, cy, s * 0.62, 0, Math.PI * 2);
+  ctx.arc(0, cy, s * 0.66, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(130, 250, 225, 0.75)';
-  ctx.lineWidth = s * 0.038;
+  // tattered strands hanging under the core
+  ctx.strokeStyle = 'rgba(90, 230, 220, 0.7)';
+  ctx.lineWidth = s * 0.03;
   ctx.lineCap = 'round';
-  for (let tail = -1; tail <= 1; tail += 1) {
+  for (let strand = -2; strand <= 2; strand += 1) {
+    const sway = Math.sin(t * 3 + strand) * s * 0.07;
     ctx.beginPath();
-    ctx.moveTo(tail * s * 0.09, cy + s * 0.16);
-    ctx.bezierCurveTo(tail * s * 0.24 + Math.sin(t * 3 + tail) * s * 0.08, cy + s * 0.34, tail * s * 0.1, cy + s * 0.46, tail * s * 0.18, cy + s * 0.56);
+    ctx.moveTo(strand * s * 0.06, cy + s * 0.12);
+    ctx.bezierCurveTo(strand * s * 0.12 + sway, cy + s * 0.3, strand * s * 0.05 + sway, cy + s * 0.42, strand * s * 0.11 + sway, cy + s * 0.54);
     ctx.stroke();
   }
-  ctx.strokeStyle = '#9dffe8';
-  ctx.lineWidth = s * 0.022;
-  ctx.beginPath();
-  ctx.ellipse(0, cy, s * 0.3, s * 0.34, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  const core = ctx.createRadialGradient(-s * 0.04, cy - s * 0.05, 0, 0, cy, s * 0.2);
-  core.addColorStop(0, '#f4fffb');
-  core.addColorStop(1, '#3fd6bd');
+  // the core: a dark pearl with a bright heart
+  const core = ctx.createRadialGradient(-s * 0.03, cy - s * 0.04, 0, 0, cy, s * 0.21);
+  core.addColorStop(0, '#c8fff4');
+  core.addColorStop(0.35, '#22b8a8');
+  core.addColorStop(1, '#083a44');
   ctx.fillStyle = core;
   ctx.beginPath();
-  ctx.arc(0, cy, s * 0.19, 0, Math.PI * 2);
+  ctx.arc(0, cy, s * 0.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = s * 0.02;
+  ctx.lineWidth = s * 0.025;
   ctx.stroke();
+  // two eyes like lanterns, and no mouth: the silence is the threat
   for (const side of [-1, 1]) {
-    ctx.fillStyle = '#04201c';
+    const glow = ctx.createRadialGradient(side * s * 0.06, cy - s * 0.03, 0, side * s * 0.06, cy - s * 0.03, s * 0.06);
+    glow.addColorStop(0, 'rgba(190, 255, 250, 0.9)');
+    glow.addColorStop(1, 'rgba(190, 255, 250, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.ellipse(side * s * 0.055, cy - s * 0.02, s * 0.028, s * 0.045, 0, 0, Math.PI * 2);
+    ctx.arc(side * s * 0.06, cy - s * 0.03, s * 0.06, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#d9fff5';
+    ctx.fillStyle = '#eafffb';
     ctx.beginPath();
-    ctx.ellipse(side * s * 0.06, cy - s * 0.03, s * 0.012, s * 0.018, 0, 0, Math.PI * 2);
+    ctx.ellipse(side * s * 0.06, cy - s * 0.03, s * 0.022, s * 0.035, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = '#04201c';
-  ctx.lineWidth = s * 0.016;
+  // the ring of cold water it drags around itself
+  ctx.strokeStyle = 'rgba(170, 255, 240, 0.5)';
+  ctx.lineWidth = s * 0.012;
   ctx.beginPath();
-  ctx.arc(0, cy + s * 0.09, s * 0.045, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.ellipse(0, cy + s * 0.02, s * 0.31, s * 0.35, 0, 0, Math.PI * 2);
   ctx.stroke();
 }
 
@@ -145,11 +150,15 @@ function brute(ctx, s, t) {
     ctx.ellipse(side * w * 0.46, -h * 0.26, w * 0.12, h * 0.26, side * 0.22, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#e8dcc2';
+    ctx.strokeStyle = '#cfc4a6';
+    ctx.lineWidth = s * 0.018;
+    ctx.lineCap = 'round';
     for (let claw = 0; claw < 3; claw += 1) {
+      const cx2 = side * w * (0.42 + claw * 0.05);
       ctx.beginPath();
-      ctx.arc(side * w * (0.42 + claw * 0.05), -h * 0.03, s * 0.028, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(cx2, -h * 0.05);
+      ctx.quadraticCurveTo(cx2 + side * s * 0.04, 0, cx2 + side * s * 0.02, s * 0.012);
+      ctx.stroke();
     }
   }
   const shell = ctx.createLinearGradient(0, -h * 1.02, 0, 0);
@@ -178,10 +187,17 @@ function brute(ctx, s, t) {
     ctx.quadraticCurveTo(0, -h * (line + 0.12), w * 0.4 * (1 - line * 0.3), -h * line);
     ctx.stroke();
   }
-  ctx.fillStyle = '#efe6d2';
-  for (const [bx, by, size] of [[-0.24, -0.72, 0.035], [0.26, -0.6, 0.028], [0.02, -0.3, 0.03], [0.16, -0.86, 0.022]]) {
+  for (const [bx, by, size] of [[-0.26, -0.74, 0.032], [0.24, -0.62, 0.026]]) {
+    ctx.fillStyle = '#b9b09a';
     ctx.beginPath();
     ctx.arc(bx * w, by * h, s * size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#5e574a';
+    ctx.lineWidth = s * 0.008;
+    ctx.stroke();
+    ctx.fillStyle = '#3f3a32';
+    ctx.beginPath();
+    ctx.arc(bx * w, by * h, s * size * 0.35, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.fillStyle = '#101a17';
@@ -211,72 +227,77 @@ function brute(ctx, s, t) {
 
 function harpy(ctx, s, t) {
   const flap = Math.sin(t * 4) * 0.2;
-  const cy = -s * 0.6;
+  const cy = -s * 0.58;
   outlined(ctx, s);
+  // wings: three ragged feathers a side
   for (const side of [-1, 1]) {
-    const wing = ctx.createLinearGradient(0, cy - s * 0.4, side * s * 0.6, cy + s * 0.1);
-    wing.addColorStop(0, '#e8eef6');
-    wing.addColorStop(1, '#7d8fa6');
-    ctx.fillStyle = wing;
     for (let feather = 0; feather < 3; feather += 1) {
+      const wing = ctx.createLinearGradient(0, cy - s * 0.3, side * s * 0.6, cy + s * 0.15);
+      wing.addColorStop(0, '#6c7f96');
+      wing.addColorStop(1, '#2a3646');
+      ctx.fillStyle = wing;
       ctx.beginPath();
-      ctx.moveTo(side * s * 0.06, cy - s * 0.05);
-      ctx.quadraticCurveTo(side * s * 0.28, cy - s * 0.36 - feather * s * 0.05 + flap * s * 0.4, side * (s * 0.6 - feather * s * 0.06), cy - s * 0.28 + feather * s * 0.14 - flap * s);
-      ctx.quadraticCurveTo(side * s * 0.3, cy + s * 0.02 + feather * s * 0.1, side * s * 0.06, cy + s * 0.06);
+      ctx.moveTo(side * s * 0.06, cy - s * 0.04);
+      ctx.quadraticCurveTo(side * s * 0.3, cy - s * 0.38 - feather * s * 0.04 + flap * s * 0.4, side * (s * 0.62 - feather * s * 0.05), cy - s * 0.26 + feather * s * 0.15 - flap * s);
+      ctx.lineTo(side * (s * 0.5 - feather * s * 0.05), cy - s * 0.16 + feather * s * 0.16 - flap * s * 0.8);
+      ctx.quadraticCurveTo(side * s * 0.28, cy + s * 0.04 + feather * s * 0.1, side * s * 0.06, cy + s * 0.06);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
     }
   }
-  const body = ctx.createLinearGradient(0, cy - s * 0.3, 0, cy + s * 0.34);
-  body.addColorStop(0, '#f4f8fc');
-  body.addColorStop(1, '#8fa3ba');
+  // body: bone-white chest, slate back
+  const body = ctx.createLinearGradient(0, cy - s * 0.28, 0, cy + s * 0.34);
+  body.addColorStop(0, '#d8dee7');
+  body.addColorStop(1, '#5d6c80');
   ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.ellipse(0, cy + s * 0.02, s * 0.2, s * 0.32, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, cy + s * 0.02, s * 0.19, s * 0.31, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(60, 82, 108, 0.4)';
-  ctx.lineWidth = s * 0.014;
-  for (let row = 0; row < 3; row += 1) {
-    ctx.beginPath();
-    ctx.arc(0, cy + s * 0.02 + row * s * 0.08, s * 0.1, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-  }
-  ctx.fillStyle = '#f7fbff';
+  // a vulture's bare head, hooked beak and red eye
+  ctx.fillStyle = '#c9b9a6';
   ctx.beginPath();
-  ctx.arc(-s * 0.04, cy - s * 0.36, s * 0.135, 0, Math.PI * 2);
+  ctx.arc(-s * 0.05, cy - s * 0.36, s * 0.125, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#ff6a4d';
+  ctx.fillStyle = '#4b4038';
   ctx.beginPath();
-  ctx.moveTo(-s * 0.02, cy - s * 0.48);
-  ctx.lineTo(s * 0.1, cy - s * 0.66);
-  ctx.lineTo(s * 0.16, cy - s * 0.42);
+  ctx.moveTo(-s * 0.15, cy - s * 0.42);
+  ctx.quadraticCurveTo(-s * 0.34, cy - s * 0.4, -s * 0.3, cy - s * 0.28);
+  ctx.quadraticCurveTo(-s * 0.24, cy - s * 0.3, -s * 0.16, cy - s * 0.3);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#ffb340';
+  ctx.fillStyle = '#7d2f2a';
   ctx.beginPath();
-  ctx.moveTo(-s * 0.16, cy - s * 0.4);
-  ctx.lineTo(-s * 0.34, cy - s * 0.32);
-  ctx.lineTo(-s * 0.18, cy - s * 0.26);
-  ctx.quadraticCurveTo(-s * 0.14, cy - s * 0.32, -s * 0.16, cy - s * 0.4);
+  ctx.moveTo(-s * 0.02, cy - s * 0.48);
+  ctx.lineTo(s * 0.08, cy - s * 0.62);
+  ctx.lineTo(s * 0.12, cy - s * 0.44);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  eye(ctx, -s * 0.08, cy - s * 0.4, s * 0.034, '#2b3a4d');
-  ctx.strokeStyle = '#ffb340';
-  ctx.lineWidth = s * 0.032;
-  ctx.lineCap = 'round';
+  eye(ctx, -s * 0.08, cy - s * 0.38, s * 0.032, '#ff4f4f');
+  // breast feathers
+  ctx.strokeStyle = 'rgba(40, 52, 68, 0.45)';
+  ctx.lineWidth = s * 0.014;
+  for (let row = 0; row < 3; row += 1) {
+    ctx.beginPath();
+    ctx.arc(0, cy + s * 0.02 + row * s * 0.08, s * 0.09, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
+  // talons gripping the ledge
+  ctx.strokeStyle = '#b9a06a';
+  ctx.lineWidth = s * 0.03;
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(side * s * 0.08, cy + s * 0.3);
-    ctx.lineTo(side * s * 0.09, -s * 0.01);
+    ctx.moveTo(side * s * 0.07, cy + s * 0.3);
+    ctx.lineTo(side * s * 0.08, -s * 0.01);
     ctx.stroke();
     for (const toe of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(side * s * 0.09, -s * 0.005);
-      ctx.lineTo(side * s * 0.09 + toe * s * 0.045, s * 0.005);
+      ctx.moveTo(side * s * 0.08, -s * 0.005);
+      ctx.lineTo(side * s * 0.08 + toe * s * 0.045, s * 0.005);
       ctx.stroke();
     }
   }

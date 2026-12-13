@@ -18,7 +18,7 @@ node serve.ts
 
 Then open http://localhost:8080 and play. `main.ts` is the entrypoint: it copies `game/` and
 `screenshots/` to `$MAKEFUN_OUTPUT_DIR` (or `/output`) and writes the dossier the judge reads.
-`node game/src/sim.js 40` plays forty headless runs and reports how they ended.
+`node tools/sim.mjs 40` plays forty headless runs and reports how they ended; `node tools/edgecases.mjs` checks the rules' edge cases; `node tools/shoot.mjs` (with `node serve.ts` running) recaptures the screenshots; `node tools/playtest.mjs` plays the game in a real browser through real clicks.
 
 ---
 

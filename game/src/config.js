@@ -2,7 +2,7 @@
 export const VIEW = { width: 1280, height: 720 };
 
 /** The Tidebinder's starting numbers. */
-export const START = { hp: 72, gold: 80, energy: 3, draw: 5, handMax: 10 };
+export const START = { hp: 78, gold: 80, energy: 3, draw: 5, handMax: 10 };
 
 /** How likely each card rarity is in a battle reward, and how much an elite win favours the rare ones. */
 export const REWARD = { choices: 3, rarity: { common: 0.6, uncommon: 0.31, rare: 0.09 }, eliteRareBonus: 0.25 };
@@ -17,7 +17,7 @@ export const SHOP = {
 };
 
 /** Healing at a rest room, as a share of the most HP the Tidebinder can have. */
-export const REST = { healFrac: 0.3 };
+export const REST = { healFrac: 0.35 };
 
 /** The act: eight rooms of branching currents, a rest before the boss room. */
 export const MAP = { cols: 8, lanes: 7, paths: 5, bossCol: 8, restCol: 7, eliteFromCol: 3 };

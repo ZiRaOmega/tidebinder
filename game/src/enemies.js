@@ -19,9 +19,9 @@ export const ENEMIES = {
     sequence: [0, 1, 0, 2, 0, 1],
   },
   barnacleBrute: {
-    name: 'Barnacle Brute', art: 'brute', size: 250, hp: [36, 42],
+    name: 'Barnacle Brute', art: 'brute', size: 250, hp: [32, 38],
     moves: [
-      { label: 'Slam', parts: [{ kind: 'attack', n: 11 }] },
+      { label: 'Slam', parts: [{ kind: 'attack', n: 10 }] },
       { label: 'Harden', parts: [{ kind: 'block', n: 10 }] },
       { label: 'Bellow', parts: [{ kind: 'debuff', status: 'vulnerable', n: 2 }] },
     ],
@@ -47,7 +47,7 @@ export const ENEMIES = {
   eelMatron: {
     name: 'Eel Matron', art: 'eel', size: 225, hp: [28, 32],
     moves: [
-      { label: 'Volt Lash', parts: [{ kind: 'attack', n: 9 }, { kind: 'debuff', status: 'vulnerable', n: 1 }] },
+      { label: 'Volt Lash', parts: [{ kind: 'attack', n: 8 }, { kind: 'debuff', status: 'vulnerable', n: 1 }] },
       { label: 'Coil', parts: [{ kind: 'buff', status: 'strength', n: 3 }] },
     ],
     sequence: [1, 0, 0, 1, 0],
@@ -55,7 +55,7 @@ export const ENEMIES = {
   lockjawSnapper: {
     name: 'Lockjaw Snapper', art: 'snapper', size: 210, hp: [30, 34],
     moves: [
-      { label: 'Snap', parts: [{ kind: 'multi', n: 6, times: 2 }] },
+      { label: 'Snap', parts: [{ kind: 'multi', n: 5, times: 2 }] },
       { label: 'Shell Up', parts: [{ kind: 'block', n: 12 }] },
     ],
     sequence: [1, 0, 1, 0, 0],
@@ -64,29 +64,29 @@ export const ENEMIES = {
   coralGolem: {
     name: 'Coral Golem', art: 'golem', size: 300, hp: [72, 78],
     moves: [
-      { label: 'Coral Crush', parts: [{ kind: 'attack', n: 15 }] },
+      { label: 'Coral Crush', parts: [{ kind: 'attack', n: 13 }] },
       { label: 'Spined Hull', parts: [{ kind: 'block', n: 8 }, { kind: 'buff', status: 'thorns', n: 4 }] },
-      { label: 'Tremor', parts: [{ kind: 'multi', n: 6, times: 3 }] },
+      { label: 'Tremor', parts: [{ kind: 'multi', n: 5, times: 3 }] },
     ],
     sequence: [0, 1, 2, 0, 1, 2, 2],
   },
   mawEel: {
     name: 'Maw Eel', art: 'mawEel', size: 310, hp: [60, 66],
     moves: [
-      { label: 'Swallow', parts: [{ kind: 'attack', n: 13 }] },
+      { label: 'Swallow', parts: [{ kind: 'attack', n: 11 }] },
       { label: 'Dread Maw', parts: [{ kind: 'debuff', status: 'vulnerable', n: 2 }, { kind: 'debuff', status: 'weak', n: 1 }] },
-      { label: 'Lunge', parts: [{ kind: 'multi', n: 5, times: 3 }] },
+      { label: 'Lunge', parts: [{ kind: 'multi', n: 4, times: 3 }] },
     ],
     sequence: [0, 2, 1, 0, 2, 2, 1],
   },
 
   drownedLeviathan: {
-    name: 'Drowned Leviathan', art: 'leviathan', size: 430, hp: [170, 176],
+    name: 'Drowned Leviathan', art: 'leviathan', size: 430, hp: [150, 156],
     moves: [
-      { label: 'Rise', parts: [{ kind: 'buff', status: 'strength', n: 3 }] },
-      { label: 'Tsunami', parts: [{ kind: 'multi', n: 9, times: 2 }] },
+      { label: 'Rise', parts: [{ kind: 'buff', status: 'strength', n: 2 }] },
+      { label: 'Tsunami', parts: [{ kind: 'multi', n: 8, times: 2 }] },
       { label: 'Coil', parts: [{ kind: 'block', n: 18 }] },
-      { label: 'Abyssal Maw', parts: [{ kind: 'attack', n: 20 }, { kind: 'curse', card: 'silt', n: 1 }] },
+      { label: 'Abyssal Maw', parts: [{ kind: 'attack', n: 17 }, { kind: 'curse', card: 'silt', n: 1 }] },
       { label: 'Abyssal Roar', parts: [{ kind: 'debuff', status: 'vulnerable', n: 2 }, { kind: 'debuff', status: 'weak', n: 2 }] },
     ],
     sequence: [0, 1, 3, 2, 4, 1, 3, 2, 1],

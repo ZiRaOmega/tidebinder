@@ -7,7 +7,6 @@ import { createRenderer, announce } from './render.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { stageShot } from './shots.js';
-import { runSelfTest } from './sim.js';
 
 const params = new URLSearchParams(window.location.search);
 const canvas = document.getElementById('game');
@@ -270,13 +269,6 @@ window.addEventListener('error', (event) => window.__shotErrors.push(event.messa
 window.addEventListener('unhandledrejection', (event) => window.__shotErrors.push(String(event.reason)));
 
 app.hasSave = Boolean(readSave());
-if (params.get('selftest')) {
-  const report = JSON.stringify(runSelfTest(Number(params.get('runs')) || 24), null, 1);
-  const panel = document.getElementById('selftest');
-  panel.style.display = 'block';
-  panel.textContent = report;
-  window.__selfTest = report;
-}
 const shot = params.get('shot');
 if (shot) stageShot(app, shot, Number(params.get('seed')) || 7);
 
