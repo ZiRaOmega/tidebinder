@@ -1,7 +1,4 @@
-// Every card the Tidebinder can hold: its name, type, rarity, cost, what it says and what it does.
-// A card's numbers live in `values`, with `up` holding the upgraded ones; `act` is handed the
-// battle's helper object and carries the effect out, so a card holds rules and never draws.
-
+// Every card: name, type, rarity, cost, what it says and what it does.
 let nextUid = 1;
 
 /** What the words on the cards mean, for the help panel. */

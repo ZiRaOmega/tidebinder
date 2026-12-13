@@ -1,7 +1,4 @@
-// The scenes behind ?shot=<name>&seed=<n>. Each one builds a real run with the game's own rules,
-// plays a few moves forward by script, and freezes the clock where the frame tells the most; the
-// loop then paints it and sets window.__shotReady. The same seed always gives the same frame.
-
+// The scenes behind ?shot=<name>: a real run played a few moves in, then frozen.
 import { createRun } from './run.js';
 import { startCombat, playCard } from './combat.js';
 import { makeCard } from './cards.js';
@@ -87,6 +84,38 @@ export function stageShot(app, name, seed) {
     run.screen = 'map';
     app.frozen = 1.1;
     app.fx.length = 0;
+  } else if (name === 'boss') {
+    // the last room: the Leviathan at half health, a deck of late cards, and a turn in hand
+    walkTo(run, 8);
+    run.relics.push('moonConch', 'barnacleAegis', 'tideBell');
+    run.deck.push(makeCard('typhoon'), makeCard('heartOfTide', true), makeCard('reefFrenzy'), makeCard('depthCharge'), makeCard('urchinGuard', true));
+    run.hp = 38;
+    run.maxHp = 74;
+    const combat = startCombat(run, ['drownedLeviathan'], seed + 23);
+    run.room = { type: 'combat', kind: 'boss', combat };
+    run.screen = 'combat';
+    combat.player.statuses.strength = 3;
+    combat.player.statuses.thorns = 4;
+    combat.player.powers.energy = 1;
+    combat.player.block = 18;
+    combat.enemies[0].hp = 96;
+    combat.enemies[0].statuses.strength = 3;
+    combat.enemies[0].statuses.vulnerable = 2;
+    combat.enemies[0].statuses.poison = 4;
+    combat.enemies[0].moveIndex = 1;
+    // five cards in hand, as the turn would deal them
+    const everywhere = [...combat.hand, ...combat.draw];
+    const wanted = [['typhoon', false], ['reefFrenzy', true], ['tidalReckoning', true], ['urchinGuard', true], ['tidalPool', true]];
+    const inHand = [];
+    for (const [id, up] of wanted) {
+      const card = everywhere.find((entry) => entry.id === id && Boolean(entry.up) === up && !inHand.includes(entry));
+      if (card) inHand.push(card);
+      else inHand.push(makeCard(id, up));
+    }
+    combat.hand = inHand;
+    combat.energy = 4;
+    app.clock = 0;
+    app.frozen = 1.15;
   } else if (name === 'victory') {
     walkTo(run, 8);
     run.relics.push('moonConch', 'barnacleAegis', 'tideBell');

@@ -1,11 +1,4 @@
-// Boot and the one loop: reads the input, applies it to the game, lets the effects play out and
-// paints. The rules live in run.js and combat.js; this file only moves between screens, keeps the
-// save and the clock, and turns what happened into effects, log lines and sounds.
-//
-// ?seed=N fixes the run's draws. ?shot=cover|map|deck|victory&seed=N stages that scene instead of
-// running the loop, paints it and sets window.__shotReady for a screenshot. ?selftest=1 plays a
-// batch of headless runs on start and shows their report.
-
+// Boot and the one loop: input in, the game's rules, effects out, and the save.
 import { SAVE_KEY } from './config.js';
 import { CARDS, cardCost } from './cards.js';
 import { playCard, endTurn } from './combat.js';

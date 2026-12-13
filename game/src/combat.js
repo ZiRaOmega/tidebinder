@@ -1,7 +1,4 @@
-// The rules of a battle, with no drawing and no browser in it: turn order, Energy, the draw, hand,
-// discard and exhaust piles, statuses, what the cards do and how the creatures act on their intents.
-// Every action returns the events it caused, in order, for the screen to animate and the log to show.
-
+// A battle's rules: turn order, Energy, the piles, statuses, cards and intents.
 import { START } from './config.js';
 import { CARDS, cardCost, cardValues, makeCard } from './cards.js';
 import { ENEMIES } from './enemies.js';

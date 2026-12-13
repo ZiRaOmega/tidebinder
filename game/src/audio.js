@@ -1,7 +1,4 @@
-// Sound and music, synthesised as they play and nothing recorded: short cues for cards, hits and
-// buttons, and a slow tide-like pad underneath. Nothing is heard before the first click, as browsers
-// ask; unlock() starts it then.
-
+// Sound and music, synthesised as they play: cues, and a slow tide-like pad.
 export function createAudio() {
   let context = null;
   let master = null;

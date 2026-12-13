@@ -1,8 +1,4 @@
-// A run from the first room to the last: what the Tidebinder carries (HP, Gold, deck, relics), which
-// rooms can be entered, what each room holds, and the rewards, upgrades and shops between battles.
-// No drawing and no browser in it. Every random draw is salted by the run's seed and the rooms
-// already walked, so a saved run reopened carries on as it would have.
-
+// A run: what the Tidebinder carries, which rooms can be entered, and what each holds.
 import { REWARD, REST, SHOP, START } from './config.js';
 import { CARDS, REWARD_POOL, makeCard, starterDeck } from './cards.js';
 import { ENCOUNTERS } from './enemies.js';

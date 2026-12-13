@@ -1,7 +1,4 @@
-// The creatures of the Shoals: how tough each is, how big it looks and how it fights. A move is a
-// list of parts; the first part is what the intent above the creature shows, the rest happen with
-// it. `sequence` is the order it uses its moves in, looping.
-
+// The creatures: their health, their art and their moves, in the order they use them.
 export const ENEMIES = {
   reefRazer: {
     name: 'Reef Razer', art: 'razer', size: 195, hp: [24, 28],

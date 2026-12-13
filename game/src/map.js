@@ -1,6 +1,4 @@
-// The act's map of rooms: branching paths of eight rooms that all end at the boss, each room typed
-// by what waits in it, and which rooms can be walked to from the one the Tidebinder stands in.
-
+// The act's map: branching roads of eight rooms that end at the boss.
 import { MAP, ROOM_WEIGHTS } from './config.js';
 
 export const ROOMS = {

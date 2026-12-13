@@ -1,6 +1,4 @@
-// Everything the screen shows, and nothing else: it paints the game's state and the effects still
-// playing, and notes what can be clicked where. It never changes the rules.
-
+// Everything the screen shows, and nothing else: it paints, and notes what can be clicked.
 import { VIEW, HAND, PLAYER_POS, ENEMY_SLOTS, PALETTE, FONT } from './config.js';
 import { CARDS, cardCost, cardName } from './cards.js';
 import { ENEMIES } from './enemies.js';
@@ -231,8 +229,8 @@ function drawEffects(ctx, app, combat) {
       ctx.lineWidth = 6;
       ctx.strokeStyle = '#04121d';
       ctx.lineJoin = 'round';
-      const y = at.y - at.size * 0.62 - progress * 54;
-      const x = at.x + (effect.side === 'player' ? 152 : 0);
+      const y = at.y - at.size * (effect.side === 'player' ? 1.2 : 0.62) - progress * 54;
+      const x = at.x;
       ctx.strokeText(effect.text, x, y);
       ctx.fillStyle = effect.color;
       ctx.fillText(effect.text, x, y);
@@ -318,7 +316,6 @@ export function announce(app, events, combat) {
         at += 0.3;
         break;
       case 'block':
-        add({ kind: 'text', side: 'player', index: -1, dur: 0.9, text: `+${event.amount} Block`, color: PALETTE.block });
         add({ kind: 'ring', side: 'player', index: -1, dur: 0.5, color: PALETTE.block });
         at += 0.1;
         break;
@@ -509,6 +506,33 @@ function drawPowers(ctx, combat, cx, y) {
   }
 }
 
+/** What a creature's announced move will do, in words a player reads before it lands. */
+function moveText(combat, enemy) {
+  return currentMove(enemy).parts
+    .map((part) => {
+      if (part.kind === 'attack') return `attacks for ${incoming(combat, enemy, part.n)}`;
+      if (part.kind === 'multi') return `attacks ${incoming(combat, enemy, part.n)}×${part.times}`;
+      if (part.kind === 'block') return `gains ${part.n} Block`;
+      if (part.kind === 'buff') return `gains ${part.n} ${STATUS_INFO[part.status].label}`;
+      if (part.kind === 'debuff') return `applies ${part.n} ${STATUS_INFO[part.status].label}`;
+      if (part.kind === 'heal') return `heals ${part.n} HP`;
+      if (part.kind === 'curse') return `adds ${part.n} Silt to your discard pile`;
+      return '';
+    })
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** An elite or a boss: one banner under the top bar with its name, its move in words, its health and its statuses. */
+function drawBigBanner(ctx, app, combat, enemy, elite) {
+  panel(ctx, 306, 58, 700, 110, '#061420', elite ? 'rgba(255, 120, 190, 0.55)' : 'rgba(255, 190, 110, 0.6)');
+  label(ctx, enemy.name, 330, 90, 23, PALETTE.ink, { weight: 800, maxWidth: 330 });
+  label(ctx, elite ? 'ELITE' : 'BOSS', 330, 110, 11, elite ? '#ff9ac2' : '#ffc247', { weight: 800 });
+  label(ctx, moveText(combat, enemy), 330, 152, 15, PALETTE.dim, { weight: 600, maxWidth: 330 });
+  drawHealth(ctx, enemy, 560, 92, 260, false);
+  drawStatuses(ctx, enemy, 700, 130);
+}
+
 function handLayout(app) {
   const hand = app.run.room.combat.hand;
   const count = hand.length;
@@ -600,14 +624,13 @@ function drawCombat(ctx, app) {
     const def = ENEMIES[enemy.id];
     const slot = slots[enemy.index] ?? slots[slots.length - 1];
     const x = slot.x - offsetOf(app, enemy.index);
-    const y = slot.y;
+    const y = slot.y + (def.size >= 280 ? (def.size >= 300 ? 118 : 52) : 0);
     const size = def.size;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
     ctx.beginPath();
     ctx.ellipse(x, y + 4, size * 0.46, 12, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (y - size * 1.02 - 58 < 66) drawIntent(ctx, app, combat, enemy, x - size * 0.82, y - size * 0.92);
-    else drawIntent(ctx, app, combat, enemy, x, y - size * 1.02 - 58);
+    if (size < 280) drawIntent(ctx, app, combat, enemy, x, y - size * 1.02 - 58);
     if (app.selected !== null && CARDS[combat.hand[app.selected].id].target) {
       ctx.beginPath();
       ctx.arc(x, y - size * 0.5, size * 0.52, 0, Math.PI * 2);
@@ -619,8 +642,11 @@ function drawCombat(ctx, app) {
       ctx.setLineDash([]);
     }
     drawCreature(ctx, def.art, x, y, size, now + enemy.index * 1.7, flashOf(app, enemy.index), false);
-    drawHealth(ctx, enemy, x - 85, y + 16, 170, false);
-    drawStatuses(ctx, enemy, x, y + 38);
+    if (size >= 280) drawBigBanner(ctx, app, combat, enemy, size < 300);
+    else {
+      drawHealth(ctx, enemy, x - 85, y + 16, 170, false);
+      drawStatuses(ctx, enemy, x, y + 38);
+    }
     hit(`enemy:${enemy.index}`, x - size * 0.52, y - size * 1.1, size * 1.04, size * 1.16);
   }
 
@@ -630,7 +656,8 @@ function drawCombat(ctx, app) {
   ctx.ellipse(PLAYER_POS.x, PLAYER_POS.y + 4, 112, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   drawCreature(ctx, 'tidebinder', PLAYER_POS.x, PLAYER_POS.y, 240, now, flashOf(app, -1), true);
-  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: player.block }, PLAYER_POS.x - 110, PLAYER_POS.y + 16, 220, true);
+  drawHealth(ctx, { hp: run.hp, maxHp: run.maxHp, block: 0 }, PLAYER_POS.x - 110, PLAYER_POS.y + 16, 220, true);
+  if (player.block > 0) badge(ctx, 'shield', PALETTE.block, String(player.block), PLAYER_POS.x - 136, PLAYER_POS.y + 25, 26);
   drawStatuses(ctx, player, PLAYER_POS.x, PLAYER_POS.y + 38, true);
   drawPowers(ctx, combat, PLAYER_POS.x, PLAYER_POS.y + 66);
 
@@ -706,7 +733,17 @@ function drawMap(ctx, app) {
     ctx.lineWidth = isOpen ? 3 : 2;
     ctx.stroke();
     drawIcon(ctx, info.icon, room.x, room.y - 8, 19, done ? '#7c8893' : '#06121f');
-    if (here) drawCreature(ctx, 'tidebinder', room.x + 20, room.y + 8, 56, now, 0, true);
+    if (here) {
+      ctx.beginPath();
+      ctx.arc(room.x, room.y - 8, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffe7a8';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -now * 20;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawCreature(ctx, 'tidebinder', room.x, room.y + 2, 62, now, 0, true);
+    }
     if (isOpen || here || room.type === 'boss') label(ctx, info.label, room.x, room.y + 34, 12.5, isOpen ? '#eafcff' : PALETTE.dim, { align: 'center', weight: 800 });
     if (isOpen) hit(`map:${room.id}`, room.x - 28, room.y - 36, 56, 58);
   }
@@ -853,9 +890,13 @@ function drawOverlay(ctx, app) {
 function drawRun(ctx, app) {
   const run = app.run;
   if (run.screen === 'over') return drawOver(ctx, app);
+  if (run.screen === 'combat') {
+    drawCombat(ctx, app);
+    drawHud(ctx, app);
+    return;
+  }
   drawHud(ctx, app);
   if (run.screen === 'map') drawMap(ctx, app);
-  else if (run.screen === 'combat') drawCombat(ctx, app);
   else if (run.screen === 'reward') drawReward(ctx, app);
   else if (run.screen === 'event') drawEvent(ctx, app);
   else if (run.screen === 'rest') drawRest(ctx, app);

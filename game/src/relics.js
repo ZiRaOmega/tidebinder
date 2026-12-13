@@ -1,6 +1,4 @@
-// Relics: treasures whose effect lasts the whole run. `hook` names the moment each one acts and `n`
-// how much, so the rules that fire them stay in one place (combat.js and run.js).
-
+// Relics: treasures whose effect lasts the whole run, keyed by the moment they act.
 export const RELICS = {
   driftwoodCharm: { name: 'Driftwood Charm', icon: 'branch', rarity: 'common', hook: 'firstEnergy', n: 1, text: 'Gain 1 Energy on your first turn of each battle.' },
   leechStone: { name: 'Leech Stone', icon: 'stone', rarity: 'common', hook: 'onKill', n: 3, text: 'Heal 3 HP whenever an enemy dies.' },

@@ -1,6 +1,4 @@
-// The event rooms: what the Tidebinder comes across between battles, and what each choice costs or
-// gives. An option's `effect` is read by eventChoose in run.js, which carries it out.
-
+// The event rooms: what is found, and what each choice costs or gives.
 export const EVENTS = [
   {
     id: 'shrine', title: 'Wrecked Shrine', scene: 'shrine',

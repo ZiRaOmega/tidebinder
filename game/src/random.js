@@ -1,6 +1,4 @@
-// A seeded random source (xorshift128+): the same seed gives the same run, which is what makes a
-// battle, a map or a screenshot scene repeatable. The helpers below `random()` all draw from it.
-
+// A seeded random source (xorshift128+): the same seed gives the same run.
 export function createRandom(seed) {
   let ahead = (seed >>> 0) || 0x9e3779b9;
   let behind = (Math.imul(ahead ^ 0x85ebca6b, 0x27d4eb2f) ^ 0xa511e9b3) >>> 0;

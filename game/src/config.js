@@ -1,6 +1,4 @@
-// Every tuning number, layout constant and colour in one place. The playfield is a fixed 1280x720
-// logical area the renderer scales to the window, so nothing here depends on the screen size.
-
+// Every tuning number, layout constant and colour: the playfield is a fixed 1280x720 area.
 export const VIEW = { width: 1280, height: 720 };
 
 /** The Tidebinder's starting numbers. */

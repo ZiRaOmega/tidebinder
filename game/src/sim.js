@@ -1,8 +1,4 @@
-// A headless player and the self-test. The same rules the screen uses are played with no drawing, so
-// a whole run finishes in milliseconds and can be checked for broken states and for balance: how
-// often a careful player wins, and how far a random one gets.
-// From a terminal: `node game/src/sim.js [how many runs]`.
-
+// A headless player and the self-test: whole runs played with no drawing.
 import { SHOP } from './config.js';
 import { CARDS, cardCost } from './cards.js';
 import { playCard, endTurn, currentMove } from './combat.js';

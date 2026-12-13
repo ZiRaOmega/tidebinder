@@ -1,6 +1,4 @@
-// Procedural art: the sea, the creatures, the Tidebinder, the icons and a card's face, all drawn
-// from code. Creatures stand with their feet on (x, y), their idle motion from the game's clock.
-
+// Procedural art: the sea, the creatures, the Tidebinder, the icons and a card's face.
 import { PALETTE, FONT } from './config.js';
 import { CARDS, KEYWORDS, cardCost, cardName, cardText } from './cards.js';
 
@@ -644,27 +642,27 @@ function tidebinder(ctx, s, t) {
   ctx.strokeStyle = '#7d5836';
   ctx.lineWidth = s * 0.032;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.3, s * 0.02);
-  ctx.quadraticCurveTo(-s * 0.42, -s * 0.45, -s * 0.5, -s * 0.88);
+  ctx.moveTo(s * 0.3, s * 0.02);
+  ctx.quadraticCurveTo(s * 0.42, -s * 0.45, s * 0.5, -s * 0.88);
   ctx.stroke();
-  const glow = ctx.createRadialGradient(-s * 0.53, -s * 1.02, 0, -s * 0.53, -s * 1.02, s * 0.34);
+  const glow = ctx.createRadialGradient(s * 0.53, -s * 1.02, 0, s * 0.53, -s * 1.02, s * 0.34);
   glow.addColorStop(0, 'rgba(255, 240, 170, 0.95)');
   glow.addColorStop(0.3, 'rgba(255, 205, 110, 0.5)');
   glow.addColorStop(1, 'rgba(255, 190, 80, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(-s * 0.53, -s * 1.02, s * 0.34, 0, Math.PI * 2);
+  ctx.arc(s * 0.53, -s * 1.02, s * 0.34, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffe9a6';
   ctx.beginPath();
-  ctx.roundRect(-s * 0.59, -s * 1.1, s * 0.12, s * 0.15, s * 0.03);
+  ctx.roundRect(s * 0.47, -s * 1.1, s * 0.12, s * 0.15, s * 0.03);
   ctx.fill();
   ctx.stroke();
   ctx.strokeStyle = '#2b9cbd';
   ctx.lineWidth = s * 0.055;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.16, -s * 0.5);
-  ctx.quadraticCurveTo(-s * 0.3, -s * 0.52, -s * 0.36, -s * 0.6);
+  ctx.moveTo(s * 0.16, -s * 0.5);
+  ctx.quadraticCurveTo(s * 0.3, -s * 0.52, s * 0.36, -s * 0.6);
   ctx.stroke();
 }
 

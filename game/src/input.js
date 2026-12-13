@@ -1,6 +1,4 @@
-// Pointer and keyboard input for the game: where the pointer is, and the clicks and key presses
-// waiting to be read. Each is handed over once, through take().
-
+// Pointer and keyboard input, handed to the game once each.
 export function createInput(canvas, toWorld) {
   const state = { x: -1, y: -1, inside: false };
   const events = [];
